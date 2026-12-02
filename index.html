@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Übungsplan ZK 10 Mathematik</title>
+<style>
+:root{
+  --bg:#f6f4ef; --card:#fff; --ink:#1f2933; --muted:#6b7280; --line:#e5e1d8;
+  --acc:#0f766e; --acc2:#e6f2f0; --ok:#15803d; --okbg:#e8f5ec; --bad:#b91c1c; --badbg:#fdecec;
+  --warn:#b45309; --warnbg:#fdf3e3;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:var(--acc);color:#fff;padding:18px 16px 0}
+header h1{margin:0;font-size:1.25rem;font-weight:700}
+header .sub{opacity:.9;font-size:.9rem;margin:4px 0 12px}
+.prog{height:8px;background:rgba(255,255,255,.25);border-radius:4px;overflow:hidden}
+.prog>div{height:100%;background:#fff}
+.progtxt{font-size:.8rem;opacity:.9;margin:4px 0 10px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{flex:1;min-width:max-content;border:0;background:transparent;color:#fff;opacity:.75;padding:10px 8px;font:inherit;font-size:.9rem;border-bottom:3px solid transparent;cursor:pointer}
+nav button.on{opacity:1;border-bottom-color:#fff;font-weight:600}
+main{max-width:760px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.dayhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dayhead h2{margin:0;font-size:1.15rem;flex:1}
+.navbtn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+.badge{display:inline-block;font-size:.75rem;padding:2px 8px;border-radius:99px;background:var(--acc2);color:var(--acc);font-weight:600;margin-right:4px}
+.badge.ohne{background:var(--warnbg);color:var(--warn)}
+.badge.fer{background:#eef2ff;color:#4338ca}
+.meta{color:var(--muted);font-size:.9rem;margin-top:4px}
+.task h3{margin:0 0 6px;font-size:1rem}
+.task .q{margin:8px 0}
+.m{font-size:1.08rem;margin:8px 0;padding:6px 10px;background:#faf9f6;border-radius:6px;overflow-x:auto}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;font-size:.92em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 3px}
+.fr>span:last-child{padding:0 3px}
+.sq{white-space:nowrap}.sq>span{border-top:1px solid currentColor;padding:0 2px}
+.ans{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0}
+.ans label{display:flex;align-items:center;gap:6px}
+.ans input{width:8.5em;padding:7px 9px;border:1px solid #cfc9bd;border-radius:7px;font:inherit}
+.ans input.ok{border-color:var(--ok);background:var(--okbg)}
+.ans input.bad{border-color:var(--bad);background:var(--badbg)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer;background:var(--acc);color:#fff}
+.btn.sec{background:#fff;color:var(--acc);border:1px solid var(--acc)}
+.btn.big{width:100%;padding:12px;font-weight:600}
+.btn.done{background:var(--ok)}
+.mc{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.mc button{text-align:left;border:1px solid #cfc9bd;background:#fff;border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
+.mc button.ok{border-color:var(--ok);background:var(--okbg)}
+.mc button.bad{border-color:var(--bad);background:var(--badbg)}
+.fb{margin-top:8px;font-weight:600}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.sol{margin-top:10px;padding:10px 12px;border-left:4px solid var(--acc);background:var(--acc2);border-radius:0 8px 8px 0;display:none}
+.sol.show{display:block}
+.hint{font-size:.85rem;color:var(--muted)}
+svg{max-width:100%;height:auto;display:block;margin:8px auto}
+.week h3{margin:0 0 8px;font-size:1rem}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.day{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;cursor:pointer;text-align:left;font:inherit;font-size:.85rem}
+.day b{display:block;font-size:.9rem}
+.day.done{background:var(--okbg);border-color:#b7dfc3}
+.day.today{outline:2px solid var(--acc)}
+.day span{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.tog{display:flex;gap:4px;flex-wrap:wrap}
+.tog button{border:1px solid #cfc9bd;background:#fff;border-radius:6px;padding:3px 8px;font:inherit;font-size:.8rem;cursor:pointer;white-space:nowrap}
+.tog button.k.on{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:600}
+.tog button.n.on{background:var(--badbg);border-color:var(--bad);color:var(--bad);font-weight:600}
+select{padding:8px;border-radius:8px;border:1px solid #cfc9bd;font:inherit;max-width:100%}
+.info li{margin:2px 0}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Übungsplan Zentrale Klassenarbeit Mathematik 10</h1>
+  <div class="sub">15 Minuten am Tag · quer durch alle Themen · 02.12.2026 bis 28.02.2027</div>
+  <div class="prog"><div id="progbar" style="width:0"></div></div>
+  <div class="progtxt" id="progtxt"></div>
+  <nav>
+    <button data-v="heute" class="on">Heute</button>
+    <button data-v="plan">Plan</button>
+    <button data-v="check">Checkliste</button>
+    <button data-v="frei">Freies Üben</button>
+    <button data-v="info">Infos</button>
+  </nav>
+</header>
+<main id="main"></main>
+<footer>Übungsplan zur ZK 10 Mathematik · Aufgaben werden automatisch erzeugt · Dein Fortschritt wird nur in deinem Browser gespeichert.</footer>
+
+<script>
+/* ===================== KERN: Hilfsfunktionen ===================== */
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function mkR(seed){const r=rng(seed);return{r,int:(a,b)=>a+Math.floor(r()*(b-a+1)),pick:arr=>arr[Math.floor(r()*arr.length)],shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}};}
+function fmt(x,d=2){
+  if(!isFinite(x))return'?';
+  let r=Math.round(x*Math.pow(10,d))/Math.pow(10,d);
+  if(Object.is(r,-0)||Math.abs(r)<1e-12)r=0;
+  let s=Math.abs(r).toFixed(d);
+  if(s.includes('.'))s=s.replace(/0+$/,'').replace(/\.$/,'');
+  let [i,f]=s.split('.');
+  if(i.length>4)i=i.replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+  return(r<0?'−':'')+i+(f?','+f:'');
+}
+const P=x=>x<0?'('+fmt(x,4)+')':fmt(x,4);           // negative Zahl in Klammern
+const sg=x=>x<0?'−':'+';
+const ab=x=>fmt(Math.abs(x),4);
+const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const sq=x=>`<span class="sq">√<span>${x}</span></span>`;
+const pi='π';
+const E=1e-6;
+const rad=d=>d*Math.PI/180, dg=r=>r*180/Math.PI;
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;}
+function frac(n,d){const g=gcd(n,d)||1;n/=g;d/=g;if(d<0){n=-n;d=-d;}return d===1?fmt(n):(n<0?'−':'')+fr(Math.abs(n),d);}
+function rat(x){ // Dezimalzahl als Bruch, falls einfach
+  if(Math.abs(x-Math.round(x))<1e-9)return fmt(x);
+  for(let d=2;d<=12;d++){const n=x*d;if(Math.abs(n-Math.round(n))<1e-9)return frac(Math.round(n),d);}
+  return fmt(x);
+}
+function poly(cs,v='x'){let o='';for(const[c,p]of cs){if(Math.abs(c)<1e-12)continue;const a=Math.abs(c);let cs_=(a===1&&p>0)?'':fmt(a,4);const vs=p===0?'':(p===1?v:v+'<sup>'+p+'</sup>');o+=o===''?(c<0?'−':'')+cs_+vs:(c<0?' − ':' + ')+cs_+vs;}return o||'0';}
+const cx=(c,v='x')=>poly([[c,1]],v);
+function A(l,v,tol,u){return{l,v,tol,u:u||''};}
+function mc(R,correct,distr){const all=[correct,...distr.filter((d,i,a)=>d!==correct&&a.indexOf(d)===i)];const sh=R.shuffle(all);return{opts:sh,c:sh.indexOf(correct)};}
+const r2=x=>Math.round(x*100)/100;
+
+/* ===================== GENERATOREN ===================== */
+function gTerme(R){
+  const v=R.int(0,3);
+  if(v===0){
+    const a=R.int(2,6),b=R.int(1,5),c=R.int(1,9),d=R.int(2,5),e=R.int(1,4),f=R.int(1,9);
+    const k=a*b-d*e,m=-a*c+d*f;
+    return{q:`Vereinfache den Term so weit wie möglich.<div class="m">${a}(${poly([[b,1],[-c,0]])}) − ${d}(${poly([[e,1],[-f,0]])})</div>Gib das Ergebnis in der Form <i>k</i>x + <i>m</i> an.`,
+      a:[A('<i>k</i> =',k,E),A('<i>m</i> =',m,E)],
+      s:`Klammern ausmultiplizieren – bei der Minusklammer drehen sich die Vorzeichen um:<div class="m">= ${cx(a*b)} − ${a*c} − ${cx(d*e)} + ${d*f}</div>Gleichnamige Terme zusammenfassen:<div class="m">= ${poly([[k,1],[m,0]])}</div>`};
+  }
+  if(v===1){
+    const a=R.pick([2,3,-2,-1,4]),b=R.pick([-5,-3,-1,2,4]),c=R.int(-6,6),x=R.pick([-3,-2,-1,2,3]);
+    const val=a*x*x+b*x+c;
+    return{q:`Berechne den Wert des Terms für x = ${fmt(x)}.<div class="m">${poly([[a,2],[b,1],[c,0]])}</div>`,
+      a:[A('Wert:',val,E)],
+      s:`Für x die Zahl <b>in Klammern</b> einsetzen:<div class="m">${fmt(a)}·${P(x)}<sup>2</sup> ${sg(b)} ${ab(b)}·${P(x)} ${sg(c)} ${ab(c)}<br>= ${fmt(a*x*x)} ${sg(b*x)} ${ab(b*x)} ${sg(c)} ${ab(c)} = ${fmt(val)}</div>Achtung: ${P(x)}<sup>2</sup> = ${fmt(x*x)} ist immer positiv.`};
+  }
+  if(v===2){
+    const g=R.int(2,6);let m,n;do{m=R.int(2,4);n=R.int(1,5);}while(gcd(m,n)!==1);
+    const corr=`${g}x(${poly([[m,1],[n,0]])})`;
+    const M=mc(R,corr,[`${g}(${poly([[m,2],[n,1]])})`,`${g*m}x(${poly([[1,1],[n,0]])})`,`${g}x(${poly([[m,1],[n,1]])})`]);
+    return{q:`Klammere den größten gemeinsamen Faktor aus.<div class="m">${poly([[g*m,2],[g*n,1]])}</div>`,mc:M,
+      s:`Größter gemeinsamer Faktor von ${g*m}x<sup>2</sup> und ${g*n}x ist ${g}x:<div class="m">${poly([[g*m,2],[g*n,1]])} = ${corr}</div>Probe durch Ausmultiplizieren: ${g}x·${m}x = ${g*m}x<sup>2</sup> und ${g}x·${n} = ${g*n}x.`};
+  }
+  const p=R.int(3,9),q=R.int(1,9),r=R.int(1,9);
+  return{q:`Löse die Minusklammer auf und fasse zusammen.<div class="m">${p}x − (${poly([[q,1],[-r,0]])})</div>Gib das Ergebnis in der Form <i>k</i>x + <i>m</i> an.`,
+    a:[A('<i>k</i> =',p-q,E),A('<i>m</i> =',r,E)],
+    s:`Vor der Klammer steht ein Minus – alle Vorzeichen in der Klammer drehen sich um:<div class="m">${p}x − ${cx(q)} + ${r} = ${poly([[p-q,1],[r,0]])}</div>`};
+}
+
+function gMasse(R){
+  const L=[['km','m',1000,'L'],['m','cm',100,'L'],['cm','mm',10,'L'],['m','km',0.001,'L'],['mm','cm',0.1,'L'],['dm','m',0.1,'L'],
+    ['m²','cm²',10000,'F'],['cm²','m²',0.0001,'F'],['km²','ha',100,'F'],['ha','m²',10000,'F'],['dm²','cm²',100,'F'],['mm²','cm²',0.01,'F'],['a','m²',100,'F'],
+    ['m³','dm³',1000,'V'],['dm³','l',1,'V'],['l','ml',1000,'V'],['cm³','ml',1,'V'],['m³','l',1000,'V'],['cm³','dm³',0.001,'V'],['l','cm³',1000,'V'],['ml','l',0.001,'V'],['m³','cm³',1e6,'V']];
+  const [f,t,k,typ]=R.pick(L);const val=R.pick([2.5,0.35,12,4.8,0.07,350,1.25,75,3,0.6,45]);
+  const res=+(val*k).toPrecision(12);
+  const regel={L:'Bei Längen ist die Umrechnungszahl 10 (mm → cm → dm → m), zwischen m und km 1000.',
+    F:'Bei Flächen ist die Umrechnungszahl 100 (mm² → cm² → dm² → m² → a → ha → km²).',
+    V:'Bei Volumen ist die Umrechnungszahl 1000 (mm³ → cm³ → dm³ → m³). Außerdem gilt 1 dm³ = 1 l und 1 cm³ = 1 ml.'}[typ];
+  return{q:`Rechne um.<div class="m">${fmt(val,8)} ${f} = ? ${t}</div>`,a:[A('',res,Math.abs(res)*1e-9+1e-12,t)],
+    s:`${regel}<div class="m">1 ${f} = ${fmt(k,8)} ${t}<br>${fmt(val,8)} ${f} = ${fmt(val,8)} · ${fmt(k,8)} ${t} = ${fmt(res,8)} ${t}</div>`};
+}
+
+function gFormeln(R){
+  const v=R.int(0,5);
+  if(v===0){const a=R.int(4,12),c=R.int(2,8),h=R.int(2,9),Av=(a+c)/2*h;
+    return{q:`Die Flächeninhaltsformel für ein Trapez lautet<div class="m">A = ${fr('a + c',2)}·h</div>Stelle nach h um und berechne h für A = ${fmt(Av)} cm², a = ${a} cm und c = ${c} cm.`,
+      a:[A('h =',h,undefined,'cm')],s:`<div class="m">A = ${fr('a + c',2)}·h &nbsp;|·2 &nbsp;|:(a + c)<br>h = ${fr('2·A','a + c')} = ${fr('2·'+fmt(Av),a+' + '+c)} = ${fmt(h)} cm</div>`};}
+  if(v===1){const r=R.int(2,6),h=R.int(3,12),V=r2(Math.PI*r*r*h),hh=V/(Math.PI*r*r);
+    return{q:`Für das Volumen eines Zylinders gilt<div class="m">V = π·r<sup>2</sup>·h</div>Stelle nach h um und berechne h für V = ${fmt(V)} cm³ und r = ${r} cm.`,
+      a:[A('h ≈',hh,undefined,'cm')],s:`<div class="m">h = ${fr('V','π·r<sup>2</sup>')} = ${fr(fmt(V),'π·'+r+'<sup>2</sup>')} ≈ ${fmt(hh)} cm</div>`};}
+  if(v===2){const r=R.int(2,15),U=r2(2*Math.PI*r),rr=U/(2*Math.PI);
+    return{q:`Für den Umfang eines Kreises gilt<div class="m">U = 2·π·r</div>Stelle nach r um und berechne r für U = ${fmt(U)} cm.`,
+      a:[A('r ≈',rr,undefined,'cm')],s:`<div class="m">r = ${fr('U','2·π')} = ${fr(fmt(U),'2·π')} ≈ ${fmt(rr)} cm</div>`};}
+  if(v===3){const r=R.int(2,6),h=R.int(3,12),V=r2(Math.PI*r*r*h/3),hh=3*V/(Math.PI*r*r);
+    return{q:`Für das Volumen eines Kegels gilt<div class="m">V = ${fr(1,3)}·π·r<sup>2</sup>·h</div>Stelle nach h um und berechne h für V = ${fmt(V)} cm³ und r = ${r} cm.`,
+      a:[A('h ≈',hh,undefined,'cm')],s:`<div class="m">V = ${fr(1,3)}·π·r<sup>2</sup>·h &nbsp;|·3 &nbsp;|:(π·r<sup>2</sup>)<br>h = ${fr('3·V','π·r<sup>2</sup>')} = ${fr('3·'+fmt(V),'π·'+r+'<sup>2</sup>')} ≈ ${fmt(hh)} cm</div>`};}
+  if(v===4){const g=R.int(3,14),h=R.int(2,10),Av=g*h/2;
+    return{q:`Für den Flächeninhalt eines Dreiecks gilt<div class="m">A = ${fr(1,2)}·g·h</div>Stelle nach g um und berechne g für A = ${fmt(Av)} cm² und h = ${h} cm.`,
+      a:[A('g =',g,undefined,'cm')],s:`<div class="m">g = ${fr('2·A','h')} = ${fr('2·'+fmt(Av),h)} = ${fmt(g)} cm</div>`};}
+  const m=R.int(2,10),vv=R.int(2,12),Ek=m*vv*vv/2;
+  return{q:`Für die Bewegungsenergie gilt<div class="m">E = ${fr(1,2)}·m·v<sup>2</sup></div>Stelle nach v um und berechne v für E = ${fmt(Ek)} J und m = ${m} kg.`,
+    a:[A('v =',vv,undefined,'m/s')],s:`<div class="m">E = ${fr(1,2)}·m·v<sup>2</sup> &nbsp;|·2 &nbsp;|:m &nbsp;|√<br>v = ${sq(fr('2·E','m'))} = ${sq(fr('2·'+fmt(Ek),m))} = ${fmt(vv)} ${fr('m','s')}</div>`};
+}
+
+function gWkt(R){
+  const v=R.int(0,4);const hint='<div class="hint">Gib das Ergebnis als Bruch (z. B. 3/10) oder als Dezimalzahl an.</div>';
+  if(v<=2){
+    const r=R.int(2,6),b=R.int(2,6),n=r+b;
+    if(v===0){const p=r*(r-1)/(n*(n-1));
+      return{q:`In einer Urne liegen ${r} rote und ${b} blaue Kugeln. Es werden nacheinander zwei Kugeln <b>ohne Zurücklegen</b> gezogen. Berechne die Wahrscheinlichkeit, dass beide Kugeln rot sind.${hint}`,
+        a:[A('P =',p,0.006)],s:`Zeichne ein Baumdiagramm. Nach dem ersten Zug liegt eine Kugel weniger in der Urne. Pfadregel (entlang des Pfades multiplizieren):<div class="m">P(rot, rot) = ${fr(r,n)}·${fr(r-1,n-1)} = ${frac(r*(r-1),n*(n-1))} ≈ ${fmt(p,4)}</div>`};}
+    if(v===1){const p=2*r*b/(n*(n-1));
+      return{q:`In einer Urne liegen ${r} rote und ${b} blaue Kugeln. Es werden nacheinander zwei Kugeln <b>ohne Zurücklegen</b> gezogen. Berechne die Wahrscheinlichkeit, dass genau eine Kugel rot ist.${hint}`,
+        a:[A('P =',p,0.006)],s:`Zwei Pfade passen: (rot, blau) und (blau, rot). Pfadregel für jeden Pfad, dann Summenregel (Pfade addieren):<div class="m">P = ${fr(r,n)}·${fr(b,n-1)} + ${fr(b,n)}·${fr(r,n-1)} = ${frac(2*r*b,n*(n-1))} ≈ ${fmt(p,4)}</div>`};}
+    const p=1-(b/n)**2;
+    return{q:`In einer Urne liegen ${r} rote und ${b} blaue Kugeln. Es werden zwei Kugeln <b>mit Zurücklegen</b> gezogen. Berechne die Wahrscheinlichkeit, dass mindestens eine Kugel rot ist.${hint}`,
+      a:[A('P =',p,0.006)],s:`Am schnellsten über das Gegenereignis „keine rote Kugel“ (beide blau):<div class="m">P(mindestens eine rot) = 1 − ${fr(b,n)}·${fr(b,n)} = ${frac(n*n-b*b,n*n)} ≈ ${fmt(p,4)}</div>`};
+  }
+  if(v===3){const s=R.int(3,11),k=6-Math.abs(s-7),p=k/36;const pairs=[];for(let i=1;i<=6;i++){const j=s-i;if(j>=1&&j<=6)pairs.push(`(${i}|${j})`);}
+    return{q:`Zwei faire Würfel werden gleichzeitig geworfen. Berechne die Wahrscheinlichkeit, dass die Augensumme ${s} beträgt.${hint}`,
+      a:[A('P =',p,0.006)],s:`Laplace-Experiment mit 6·6 = 36 gleich wahrscheinlichen Ergebnissen. Günstig sind ${pairs.join(', ')}, also ${k} Ergebnisse.<div class="m">P = ${fr('Anzahl günstige','Anzahl mögliche')} = ${fr(k,36)} = ${frac(k,36)} ≈ ${fmt(p,4)}</div>`};}
+  const ev=R.pick([['eine Primzahl',[2,3,5]],['eine gerade Zahl',[2,4,6]],['mindestens 5',[5,6]],['höchstens 2',[1,2]],['kein Vielfaches von 3',[1,2,4,5]],['größer als 1',[2,3,4,5,6]]]);
+  return{q:`Ein fairer Würfel wird einmal geworfen. Berechne die Wahrscheinlichkeit, dass die Augenzahl ${ev[0]} ist.${hint}`,
+    a:[A('P =',ev[1].length/6,0.006)],s:`Laplace-Experiment mit 6 Ergebnissen. Günstig: ${ev[1].join(', ')}.<div class="m">P = ${fr(ev[1].length,6)} = ${frac(ev[1].length,6)}</div>`};
+}
+
+function gFlaechen(R){
+  const v=R.int(0,4);
+  if(v===0){const g=R.int(3,14),h=R.int(2,11),Av=g*h/2;
+    return{q:`Ein Dreieck hat die Grundseite g = ${g} cm und die zugehörige Höhe h = ${h} cm. Berechne seinen Flächeninhalt.`,a:[A('A =',Av,undefined,'cm²')],
+      s:`<div class="m">A = ${fr(1,2)}·g·h = ${fr(1,2)}·${g}·${h} = ${fmt(Av)} cm²</div>`};}
+  if(v===1){const a=R.int(6,15),c=R.int(2,a-1),h=R.int(2,9),Av=(a+c)/2*h;
+    return{q:`Ein Trapez hat die parallelen Seiten a = ${a} cm und c = ${c} cm sowie die Höhe h = ${h} cm. Berechne seinen Flächeninhalt.`,a:[A('A =',Av,undefined,'cm²')],
+      s:`<div class="m">A = ${fr('a + c',2)}·h = ${fr(a+' + '+c,2)}·${h} = ${fmt(Av)} cm²</div>`};}
+  if(v===2){const r=R.int(2,12),Av=Math.PI*r*r,U=2*Math.PI*r;
+    return{q:`Ein Kreis hat den Radius r = ${r} cm. Berechne Flächeninhalt und Umfang.`,a:[A('A ≈',Av,undefined,'cm²'),A('U ≈',U,undefined,'cm')],
+      s:`<div class="m">A = π·r<sup>2</sup> = π·${r}<sup>2</sup> ≈ ${fmt(Av)} cm²<br>U = 2·π·r = 2·π·${r} ≈ ${fmt(U)} cm</div>`};}
+  if(v===3){const a=R.pick([4,6,8,10]),b=R.int(3,9),Av=a*b+0.5*Math.PI*(a/2)**2;
+    const W=240,sc=W/ (a+2),x0=20,wr=a*sc*0.8,hr=b*sc*0.6,y0=20+wr/2;
+    const svg=`<svg viewBox="0 0 ${wr+95} ${y0+hr+30}" width="${Math.min(300,wr+95)}"><path d="M${x0} ${y0} A${wr/2} ${wr/2} 0 0 1 ${x0+wr} ${y0}" fill="#e6f2f0" stroke="#0f766e" stroke-width="2"/><rect x="${x0}" y="${y0}" width="${wr}" height="${hr}" fill="#e6f2f0" stroke="#0f766e" stroke-width="2"/><text x="${x0+wr/2}" y="${y0+hr+20}" text-anchor="middle" font-size="14">a = ${a} cm</text><text x="${x0+wr+4}" y="${y0+hr/2}" font-size="14">b = ${b} cm</text></svg>`;
+    return{q:`Die Figur besteht aus einem Rechteck (a = ${a} cm, b = ${b} cm) und einem aufgesetzten Halbkreis über der Seite a. Berechne den Flächeninhalt der Figur.${svg}`,a:[A('A ≈',Av,undefined,'cm²')],
+      s:`Zerlege die Figur. Der Halbkreis hat den Radius r = ${fr('a',2)} = ${fmt(a/2)} cm.<div class="m">A = a·b + ${fr(1,2)}·π·r<sup>2</sup> = ${a}·${b} + ${fr(1,2)}·π·${fmt(a/2)}<sup>2</sup> ≈ ${fmt(a*b)} + ${fmt(0.5*Math.PI*(a/2)**2)} ≈ ${fmt(Av)} cm²</div>`};}
+  const Ro=R.int(5,12),ri=R.int(2,Ro-2),Av=Math.PI*(Ro*Ro-ri*ri);
+  return{q:`Ein Kreisring hat den äußeren Radius R = ${Ro} cm und den inneren Radius r = ${ri} cm. Berechne seinen Flächeninhalt.`,a:[A('A ≈',Av,undefined,'cm²')],
+    s:`Großer Kreis minus kleiner Kreis:<div class="m">A = π·R<sup>2</sup> − π·r<sup>2</sup> = π·(${Ro}<sup>2</sup> − ${ri}<sup>2</sup>) = π·${Ro*Ro-ri*ri} ≈ ${fmt(Av)} cm²</div>`};
+}
+
+function quaderNetz(a,b,c){
+  const s=Math.min(260/(a+2*c),300/(2*b+2*c)),A=a*s,B=b*s,C=c*s,x0=10,y0=10;
+  const rects=[[x0+C,y0,A,C],[x0+C,y0+C,A,B],[x0+C,y0+C+B,A,C],[x0+C,y0+2*C+B,A,B],[x0,y0+C,C,B],[x0+C+A,y0+C,C,B]];
+  let r=rects.map(q=>`<rect x="${q[0]}" y="${q[1]}" width="${q[2]}" height="${q[3]}" fill="#e6f2f0" stroke="#0f766e" stroke-width="1.5"/>`).join('');
+  r+=`<text x="${x0+C+A/2}" y="${y0+C+B-6}" text-anchor="middle" font-size="13">a = ${a} cm</text>`;
+  r+=`<text x="${x0+C+A+C+4}" y="${y0+C+B/2+4}" font-size="13">b = ${b} cm</text>`;
+  r+=`<text x="${x0+C+A+4}" y="${y0+C/2+4}" font-size="13">c = ${c} cm</text>`;
+  return`<svg viewBox="0 0 ${x0*2+2*C+A+70} ${y0*2+2*B+2*C}" width="320">${r}</svg>`;
+}
+function gNetz(R){
+  const v=R.int(0,3);
+  if(v===0){const n=R.int(3,8);
+    const nn={3:'Dreieck',4:'Viereck',5:'Fünfeck',6:'Sechseck',7:'Siebeneck',8:'Achteck'}[n];
+    return{q:`Ein gerades Prisma hat als Grundfläche ein ${nn}. Wie viele Flächen hat sein Netz? Wie viele Kanten und Ecken hat das Prisma?`,
+      a:[A('Flächen:',n+2,E),A('Kanten:',3*n,E),A('Ecken:',2*n,E)],
+      s:`Das Netz besteht aus 2 Grundflächen (Boden und Deckel) und ${n} rechteckigen Seitenflächen, also ${n+2} Flächen.<br>Kanten: ${n} unten + ${n} oben + ${n} senkrecht = ${3*n}. Ecken: ${n} unten + ${n} oben = ${2*n}.`};}
+  if(v===1){const a=R.int(3,7),b=R.int(2,5),c=R.int(1,4),O=2*(a*b+a*c+b*c);
+    return{q:`Die Abbildung zeigt das Netz eines Quaders. Berechne den Flächeninhalt des Netzes.${quaderNetz(a,b,c)}`,a:[A('A =',O,E,'cm²')],
+      s:`Das Netz besteht aus je zwei gleichen Rechtecken:<div class="m">A = 2·a·b + 2·a·c + 2·b·c = 2·${a}·${b} + 2·${a}·${c} + 2·${b}·${c} = ${O} cm²</div>`};}
+  if(v===2){const n=R.pick([3,4,5,6]);const nm={3:'Dreiecke',4:'Vierecke',5:'Fünfecke',6:'Sechsecke'}[n];const nm1={3:'Dreieck',4:'Viereck',5:'Fünfeck',6:'Sechseck'}[n];
+    const M=mc(R,`2 ${nm} und ${n} Rechtecke`,[`1 ${nm1} und ${n} Rechtecke`,`2 ${nm} und ${n-1} Rechtecke`,`2 ${nm} und ${n+2} Rechtecke`]);
+    return{q:`Aus welchen Flächen besteht das Netz eines geraden Prismas mit einem ${nm1} als Grundfläche?`,mc:M,
+      s:`Grund- und Deckfläche sind zwei kongruente ${nm}. Jede der ${n} Seiten der Grundfläche gehört zu einem Rechteck als Seitenfläche.`};}
+  const k=R.pick([1,2]),h=R.int(4,10),a=3*k,b=4*k,c=5*k,O=a*b+(a+b+c)*h;
+  return{q:`Ein gerades Prisma hat als Grundfläche ein rechtwinkliges Dreieck mit den Katheten ${a} cm und ${b} cm. Die Körperhöhe beträgt ${h} cm. Berechne den Flächeninhalt seines Netzes.`,
+    a:[A('A =',O,E,'cm²')],s:`Hypotenuse mit Pythagoras: ${sq(a+'<sup>2</sup> + '+b+'<sup>2</sup>')} = ${c} cm.<div class="m">A = 2·${fr(1,2)}·${a}·${b} + (${a} + ${b} + ${c})·${h} = ${a*b} + ${(a+b+c)*h} = ${O} cm²</div>`};
+}
+
+function strahlSvg(){
+  return`<svg viewBox="0 0 360 200" width="320"><g stroke="#1f2933" stroke-width="1.6" fill="none"><line x1="20" y1="100" x2="345" y2="15"/><line x1="20" y1="100" x2="345" y2="190"/><line x1="140" y1="68.6" x2="140" y2="133.2" stroke="#0f766e" stroke-width="2.2"/><line x1="290" y1="29.4" x2="290" y2="174.8" stroke="#0f766e" stroke-width="2.2"/></g><g font-size="15" font-style="italic"><text x="4" y="105">S</text><text x="132" y="60">A</text><text x="282" y="22">B</text><text x="132" y="152">C</text><text x="282" y="196">D</text></g><text x="185" y="105" font-size="13" fill="#0f766e">AC ∥ BD</text></svg>`;
+}
+function gStrahlen(R){
+  const v=R.int(0,2),k=R.pick([1.5,2,2.5,3]),SA=R.int(2,6),SC=R.int(2,7),AC=R.int(2,6);
+  const SB=SA*k,SD=SC*k,BD=AC*k,AB=SB-SA,CD=SD-SC;
+  const fig=strahlSvg();
+  if(v===0)return{q:`In der Abbildung gilt AC ∥ BD. Es sind SA = ${fmt(SA)} cm, AB = ${fmt(AB)} cm und AC = ${fmt(AC)} cm. Berechne BD.${fig}`,a:[A('BD =',BD,undefined,'cm')],
+    s:`2. Strahlensatz:<div class="m">${fr('BD','AC')} = ${fr('SB','SA')} &nbsp;⇒&nbsp; BD = AC·${fr('SA + AB','SA')} = ${fmt(AC)}·${fr(fmt(SA)+' + '+fmt(AB),fmt(SA))} = ${fmt(BD)} cm</div>Achtung: Im Verhältnis steht SB (vom Scheitel S aus gemessen), nicht AB.`};
+  if(v===1)return{q:`In der Abbildung gilt AC ∥ BD. Es sind SA = ${fmt(SA)} cm, SB = ${fmt(SB)} cm und SC = ${fmt(SC)} cm. Berechne SD.${fig}`,a:[A('SD =',SD,undefined,'cm')],
+    s:`1. Strahlensatz:<div class="m">${fr('SD','SC')} = ${fr('SB','SA')} &nbsp;⇒&nbsp; SD = SC·${fr('SB','SA')} = ${fmt(SC)}·${fr(fmt(SB),fmt(SA))} = ${fmt(SD)} cm</div>`};
+  return{q:`In der Abbildung gilt AC ∥ BD. Es sind SA = ${fmt(SA)} cm, SC = ${fmt(SC)} cm und CD = ${fmt(CD)} cm. Berechne AB.${fig}`,a:[A('AB =',AB,undefined,'cm')],
+    s:`1. Strahlensatz (Abschnitte auf den Strahlen):<div class="m">${fr('AB','SA')} = ${fr('CD','SC')} &nbsp;⇒&nbsp; AB = SA·${fr('CD','SC')} = ${fmt(SA)}·${fr(fmt(CD),fmt(SC))} = ${fmt(AB)} cm</div>`};
+}
+
+function gAehnlich(R){
+  const k=R.pick([1.5,2,2.5,3,0.5]);
+  if(R.int(0,2)<2){const a=R.int(3,8),b=R.int(3,8),c=R.int(Math.max(Math.abs(a-b)+1,3),a+b-1);
+    return{q:`Das Dreieck ABC hat die Seiten a = ${a} cm, b = ${b} cm und c = ${c} cm. Das Dreieck A′B′C′ ist ähnlich zu ABC, und es gilt a′ = ${fmt(a*k)} cm. Berechne b′ und c′.`,
+      a:[A('b′ =',b*k,undefined,'cm'),A('c′ =',c*k,undefined,'cm')],
+      s:`Ähnliche Dreiecke haben gleiche Seitenverhältnisse. Streckfaktor:<div class="m">k = ${fr('a′','a')} = ${fr(fmt(a*k),a)} = ${fmt(k)}<br>b′ = k·b = ${fmt(k)}·${b} = ${fmt(b*k)} cm, &nbsp; c′ = k·c = ${fmt(k)}·${c} = ${fmt(c*k)} cm</div>`};}
+  const Av=R.int(6,30);
+  return{q:`Ein Dreieck hat den Flächeninhalt ${Av} cm². Alle Seitenlängen werden mit dem Faktor ${fmt(k)} multipliziert. Berechne den Flächeninhalt des neuen (ähnlichen) Dreiecks.`,
+    a:[A('A′ =',Av*k*k,undefined,'cm²')],s:`Werden die Längen mit k multipliziert, ändert sich der Flächeninhalt mit k<sup>2</sup>:<div class="m">A′ = k<sup>2</sup>·A = ${fmt(k)}<sup>2</sup>·${Av} = ${fmt(Av*k*k)} cm²</div>`};
+}
+
+function gWinkelsumme(R){
+  const v=R.int(0,3);
+  if(v===0){const a=R.int(25,80),b=R.int(20,180-a-15),g=180-a-b;
+    return{q:`In einem Dreieck ABC gilt α = ${a}° und β = ${b}°. Berechne γ.`,a:[A('γ =',g,E,'°')],s:`Winkelsumme im Dreieck: α + β + γ = 180°.<div class="m">γ = 180° − ${a}° − ${b}° = ${g}°</div>`};}
+  if(v===1){const g=R.pick([20,36,40,50,64,70,80,100,110,120]),b=(180-g)/2;
+    return{q:`Ein gleichschenkliges Dreieck hat an der Spitze den Winkel γ = ${g}°. Berechne die beiden Basiswinkel.`,a:[A('α = β =',b,E,'°')],
+      s:`Die Basiswinkel sind gleich groß:<div class="m">α = β = ${fr('180° − '+g+'°',2)} = ${fmt(b)}°</div>`};}
+  if(v===2){const t=R.pick([[1,2,3],[2,3,4],[1,1,2],[3,4,5],[1,2,6],[2,3,7],[4,5,9]]),s=t[0]+t[1]+t[2],e=180/s;
+    return{q:`Die Innenwinkel eines Dreiecks stehen im Verhältnis α : β : γ = ${t.join(' : ')}. Berechne die drei Winkel.`,
+      a:[A('α =',t[0]*e,E,'°'),A('β =',t[1]*e,E,'°'),A('γ =',t[2]*e,E,'°')],
+      s:`Es gibt ${t.join(' + ')} = ${s} Teile, die zusammen 180° ergeben. Ein Teil ist 180° : ${s} = ${fmt(e)}°.<div class="m">α = ${t[0]*e}°, β = ${t[1]*e}°, γ = ${t[2]*e}°</div>`};}
+  const d=R.int(100,160),a=R.int(20,d-20),b=d-a;
+  return{q:`In einem Dreieck ABC ist α = ${a}°. Der Außenwinkel bei C (Nebenwinkel von γ) beträgt ${d}°. Berechne β.`,a:[A('β =',b,E,'°')],
+    s:`Nebenwinkel ergänzen sich zu 180°: γ = 180° − ${d}° = ${180-d}°.<div class="m">β = 180° − ${a}° − ${180-d}° = ${b}°</div>Kurz: Der Außenwinkel ist so groß wie die Summe der beiden nicht anliegenden Innenwinkel.`};
+}
+
+function gGerade(R){
+  const m=R.pick([-3,-2,-1,-0.5,0.5,1,2,3,1.5,-1.5]),b=R.int(-5,5);
+  let x1=R.int(-4,3);if(!Number.isInteger(m)&&x1%2)x1+=1;const x2=x1+R.pick([2,4]);
+  const y1=m*x1+b,y2=m*x2+b;
+  return{q:`Eine Gerade verläuft durch die Punkte P(${fmt(x1)}|${fmt(y1)}) und Q(${fmt(x2)}|${fmt(y2)}). Bestimme die Geradengleichung y = mx + b.<div class="hint">Brüche wie 1/2 oder Dezimalzahlen sind erlaubt.</div>`,
+    a:[A('m =',m,E),A('b =',b,E)],
+    s:`Steigung mit dem Steigungsdreieck:<div class="m">m = ${fr('y<sub>2</sub> − y<sub>1</sub>','x<sub>2</sub> − x<sub>1</sub>')} = ${fr(fmt(y2)+' − '+P(y1),fmt(x2)+' − '+P(x1))} = ${fr(fmt(y2-y1),fmt(x2-x1))} = ${rat(m)}</div>P einsetzen:<div class="m">${fmt(y1)} = ${rat(m)}·${P(x1)} + b &nbsp;⇒&nbsp; b = ${fmt(b)}</div>Also y = ${poly([[m,1],[b,0]])}.`};
+}
+
+function gPotenz(R){
+  const n=R.pick([2,3,4,5,-1,-2,-3]),v=R.int(0,3),even=n%2===0;
+  const f=`f(x) = x<sup>${n<0?'−'+(-n):n}</sup>`+(n<0?` = ${fr(1,-n===1?'x':'x<sup>'+(-n)+'</sup>')}`:'');
+  if(v===0){const M=mc(R,even?'achsensymmetrisch zur y-Achse':'punktsymmetrisch zum Ursprung',['achsensymmetrisch zur y-Achse','punktsymmetrisch zum Ursprung','keine dieser Symmetrien']);
+    return{q:`Welches Symmetrieverhalten hat der Graph von<div class="m">${f}</div>`,mc:M,s:`Der Exponent ${fmt(n)} ist ${even?'gerade':'ungerade'}. Gerader Exponent: achsensymmetrisch zur y-Achse, denn f(−x) = f(x). Ungerader Exponent: punktsymmetrisch zum Ursprung, denn f(−x) = −f(x).`};}
+  if(v===1){const M=mc(R,n>0?`Parabel ${n}. Ordnung`:`Hyperbel ${-n}. Ordnung`,[`Parabel ${Math.abs(n)}. Ordnung`,`Hyperbel ${Math.abs(n)}. Ordnung`,'Gerade']);
+    return{q:`Wie heißt der Graph von<div class="m">${f}</div>`,mc:M,s:`Positiver Exponent ⇒ Parabel, negativer Exponent ⇒ Hyperbel. Hyperbeln haben die Achsen als Asymptoten und sind bei x = 0 nicht definiert.`};}
+  if(v===2){const y=even?1:-1;const M=mc(R,`(−1|${fmt(y)})`,[`(−1|${fmt(-y)})`,'(0|1)','(1|0)']);
+    return{q:`Welcher der Punkte liegt auf dem Graphen von<div class="m">${f}</div>`,mc:M,s:`Punktprobe: f(−1) = (−1)<sup>${fmt(n)}</sup> = ${fmt(y)}. Alle Graphen von f(x) = x<sup>n</sup> gehen durch (1|1); bei geradem Exponenten durch (−1|1), bei ungeradem durch (−1|−1).`};}
+  const M=mc(R,n>0?'D = ℝ':'D = ℝ \\ {0}',['D = ℝ','D = ℝ \\ {0}','D = {x | x > 0}','D = {x | x ≥ 0}']);
+  return{q:`Gib den maximalen Definitionsbereich an von<div class="m">${f}</div>`,mc:M,s:n>0?'Für jede reelle Zahl kann man x<sup>'+n+'</sup> berechnen, also D = ℝ.':'Wegen x<sup>'+n.toString().replace('-','−')+'</sup> = '+fr(1,'x<sup>'+(-n)+'</sup>')+' darf man nicht durch 0 teilen, also D = ℝ \\ {0}.'};
+}
+
+function gPunktprobe(R){
+  const t=R.int(0,3);
+  if(t===3){const a=R.pick([1,-1,2,0.5]),x0=R.pick([-3,-2,-1,1,2,3]),yP=R.int(-6,10),c=yP-a*x0*x0;
+    return{q:`Bestimme c so, dass der Punkt P(${fmt(x0)}|${fmt(yP)}) auf dem Graphen von<div class="m">f(x) = ${poly([[a,2]])} + c</div>liegt.`,a:[A('c =',c,E)],
+      s:`Koordinaten von P einsetzen:<div class="m">${fmt(yP)} = ${a===1?'':fmt(a)+'·'}${P(x0)}<sup>2</sup> + c = ${fmt(a*x0*x0)} + c &nbsp;⇒&nbsp; c = ${fmt(c)}</div>`};}
+  let ftxt,x0,y,sub;
+  if(t===0){const m=R.pick([-3,-2,-1,2,3,0.5]),b=R.int(-4,4);x0=R.int(-3,3);y=m*x0+b;ftxt=poly([[m,1],[b,0]]);sub=`${rat(m)}·${P(x0)} ${sg(b)} ${ab(b)}`;}
+  else if(t===1){const a=R.pick([1,-1,2]),b=R.int(-3,3),c=R.int(-4,4);x0=R.int(-3,3);y=a*x0*x0+b*x0+c;ftxt=poly([[a,2],[b,1],[c,0]]);sub=`${a===1?'':fmt(a)+'·'}${P(x0)}<sup>2</sup> ${sg(b)} ${ab(b)}·${P(x0)} ${sg(c)} ${ab(c)}`;}
+  else{const a=R.pick([1,2,3,5]),bb=R.pick([2,3]);x0=R.int(0,3);y=a*bb**x0;ftxt=`${a===1?'':a+'·'}${bb}<sup>x</sup>`;sub=`${a===1?'':a+'·'}${bb}<sup>${x0}</sup>`;}
+  const on=R.r()<0.5,yP=on?y:y+R.pick([-2,-1,1,3]);
+  const M={opts:['P liegt auf dem Graphen von f.','P liegt nicht auf dem Graphen von f.'],c:on?0:1};
+  return{q:`Prüfe, ob der Punkt P(${fmt(x0)}|${fmt(yP)}) auf dem Graphen von f liegt.<div class="m">f(x) = ${ftxt}</div>`,mc:M,
+    s:`x-Koordinate einsetzen:<div class="m">f(${fmt(x0)}) = ${sub} = ${fmt(y)}</div>${on?`Das ist die y-Koordinate von P, also liegt P auf dem Graphen.`:`Das ist nicht ${fmt(yP)}, also liegt P nicht auf dem Graphen.`}`};
+}
+
+function gExpfkt(R){
+  const v=R.int(0,4);
+  if(v===0){const K=R.pick([1000,2000,2500,5000,800]),p=R.pick([1.5,2,2.5,3,4,5]),n=R.int(3,12),Kn=K*(1+p/100)**n;
+    return{q:`Ein Kapital von ${fmt(K)} € wird mit ${fmt(p)} % pro Jahr verzinst (Zinseszins). Berechne das Kapital nach ${n} Jahren.`,a:[A('K ≈',Kn,0.6,'€')],
+      s:`Wachstumsfaktor b = 1 + ${fr(fmt(p),100)} = ${fmt(1+p/100,4)}.<div class="m">K(${n}) = ${fmt(K)}·${fmt(1+p/100,4)}<sup>${n}</sup> ≈ ${fmt(Kn)} €</div>`};}
+  if(v===1){const a=R.pick([200,400,500,800]),p=R.pick([10,15,20,25,30]),n=R.int(2,6),y=a*(1-p/100)**n;
+    return{q:`Im Körper sind ${a} mg eines Medikaments. Pro Stunde nimmt die Menge um ${p} % ab. Wie viel ist nach ${n} Stunden noch vorhanden?`,a:[A('≈',y,undefined,'mg')],
+      s:`Abnahme um ${p} % bedeutet Faktor b = 1 − ${fmt(p/100)} = ${fmt(1-p/100)}.<div class="m">f(${n}) = ${a}·${fmt(1-p/100)}<sup>${n}</sup> ≈ ${fmt(y)} mg</div>`};}
+  if(v===2){const a=R.pick([2,3,4,5,10,0.5]),b=R.pick([2,3,0.5,1.5,4]);
+    return{q:`Der Graph einer Exponentialfunktion f(x) = a·b<sup>x</sup> verläuft durch P(0|${fmt(a)}) und Q(1|${fmt(a*b)}). Bestimme a und b.`,
+      a:[A('a =',a,E),A('b =',b,E)],s:`f(0) = a·b<sup>0</sup> = a, also a = ${fmt(a)} (Schnittpunkt mit der y-Achse).<div class="m">f(1) = a·b = ${fmt(a*b)} &nbsp;⇒&nbsp; b = ${fr(fmt(a*b),fmt(a))} = ${fmt(b)}</div>`};}
+  if(v===3){const N=R.pick([100,200,500,1000]),T=R.pick([2,3,4,20]),k=R.int(2,5),t=T*k;const u=T===20?'Minuten':'Stunden';
+    return{q:`Eine Bakterienkultur besteht aus ${N} Bakterien und verdoppelt sich alle ${T} ${u}. Wie viele Bakterien sind es nach ${t} ${u}?`,a:[A('',N*2**k,E,'Bakterien')],
+      s:`${t} ${u} sind ${k} Verdopplungszeiten.<div class="m">N = ${N}·2<sup>${k}</sup> = ${N}·${2**k} = ${fmt(N*2**k)}</div>`};}
+  const a=R.pick([2,3,5,0.5]),b=R.pick([0.4,0.75,0.9,1.2,1.05,3]);
+  const M=mc(R,b>1?'exponentielles Wachstum':'exponentielle Abnahme',['exponentielles Wachstum','exponentielle Abnahme','lineares Wachstum']);
+  return{q:`Beschreibt die Funktion ein Wachstum oder eine Abnahme?<div class="m">f(x) = ${fmt(a)}·${fmt(b)}<sup>x</sup></div>`,mc:M,
+    s:`Entscheidend ist der Wachstumsfaktor b = ${fmt(b)}. Für b > 1 wächst f, für 0 < b < 1 nimmt f ab. ${b>1?`Zunahme um ${fmt((b-1)*100)} % pro Schritt.`:`Abnahme um ${fmt((1-b)*100)} % pro Schritt.`}`};
+}
+
+function gGls(R){
+  const x0=R.int(-4,5),y0=R.int(-4,5),m=R.pick([-3,-2,-1,1,2,3]),c=y0-m*x0;let a,b;
+  do{a=R.int(-4,5);b=R.pick([-3,-2,-1,1,2,3,4]);}while(a===0||a+b*m===0);
+  const d=a*x0+b*y0;
+  const II=`${poly([[a,1]])} ${sg(b)} ${Math.abs(b)===1?'':Math.abs(b)}y = ${fmt(d)}`;
+  return{q:`Löse das Gleichungssystem mit dem Einsetzungsverfahren.<div class="m">I: &nbsp; y = ${poly([[m,1],[c,0]])}<br>II: &nbsp; ${II}</div>`,
+    a:[A('x =',x0,E),A('y =',y0,E)],
+    s:`I in II einsetzen (y ersetzen):<div class="m">${poly([[a,1]])} ${sg(b)} ${Math.abs(b)===1?'':Math.abs(b)}(${poly([[m,1],[c,0]])}) = ${fmt(d)}<br>${poly([[a+b*m,1],[b*c,0]])} = ${fmt(d)}<br>${cx(a+b*m)} = ${fmt(d-b*c)} &nbsp;⇒&nbsp; x = ${fmt(x0)}</div>x in I einsetzen: y = ${fmt(m)}·${P(x0)} ${sg(c)} ${ab(c)} = ${fmt(y0)}. Lösung: (${fmt(x0)}|${fmt(y0)}).`};
+}
+
+function trDesc(a,c,d){
+  const p=[];
+  if(a<0)p.push('an der x-Achse gespiegelt');
+  if(Math.abs(a)>1)p.push(`in y-Richtung mit dem Faktor ${fmt(Math.abs(a))} gestreckt`);
+  if(Math.abs(a)<1)p.push(`in y-Richtung mit dem Faktor ${rat(Math.abs(a))} gestaucht`);
+  p.push(`um ${fmt(Math.abs(c))} nach ${c>0?'rechts':'links'}`);
+  p.push(`um ${fmt(Math.abs(d))} nach ${d>0?'oben':'unten'} verschoben`);
+  return p.join(', ').replace(/, (um [^,]+ nach (rechts|links)), (um)/,' , $1 und $3').replace(' , ',', ');
+}
+function gTransf(R){
+  const v=R.int(0,2);const a=R.pick([-2,-1,-0.5,0.5,2,3]);let c,d;do{c=R.int(-4,4);d=R.int(-4,4);}while(c===0||d===0);
+  const g=`${a===1?'':a===-1?'−':rat(a)}(${poly([[1,1],[-c,0]])})<sup>2</sup> ${sg(d)} ${ab(d)}`;
+  if(v===0)return{q:`Der Graph der Normalparabel f(x) = x<sup>2</sup> wird ${trDesc(a,c,d)}. Gib den Scheitelpunkt S und den Streckfaktor a des neuen Graphen g an.<div class="hint">Brüche wie 1/2 sind erlaubt.</div>`,
+    a:[A('x<sub>S</sub> =',c,E),A('y<sub>S</sub> =',d,E),A('a =',a,E)],
+    s:`Es gilt g(x) = a·(x − c)<sup>2</sup> + d mit Verschiebung c nach rechts und d nach oben:<div class="m">g(x) = ${g}</div>Scheitelpunkt S(${fmt(c)}|${fmt(d)}), a = ${rat(a)}.`};
+  if(v===1){const M=mc(R,trDesc(a,c,d),[trDesc(a,-c,d),trDesc(a,c,-d),trDesc(-a,c,d)]);
+    return{q:`Wie entsteht der Graph von g aus der Normalparabel f(x) = x<sup>2</sup>?<div class="m">g(x) = ${g}</div>`,mc:M,
+      s:`Allgemein: g(x) = a·f(x − c) + d. Hier ist a = ${rat(a)}, c = ${fmt(c)}, d = ${fmt(d)}.<br>Achtung: (x ${c>0?'−':'+'} ${ab(c)}) bedeutet Verschiebung nach <b>${c>0?'rechts':'links'}</b>.`};}
+  const b=R.pick([2,3,0.5]);const bx=b===0.5?fr(1,2):fmt(b);
+  const dX=(bb,cc,dd)=>`in x-Richtung mit dem Faktor ${rat(1/bb)} ${bb>1?'gestaucht':'gestreckt'}, um ${fmt(Math.abs(cc))} nach ${cc>0?'rechts':'links'} und um ${fmt(Math.abs(dd))} nach ${dd>0?'oben':'unten'} verschoben`;
+  const wrong=`in x-Richtung mit dem Faktor ${rat(b)} ${b>1?'gestreckt':'gestaucht'}, um ${fmt(Math.abs(c))} nach ${c>0?'rechts':'links'} und um ${fmt(Math.abs(d))} nach ${d>0?'oben':'unten'} verschoben`;
+  const M=mc(R,dX(b,c,d),[dX(b,-c,d),wrong,dX(b,c,-d)]);
+  return{q:`Wie entsteht der Graph von g aus dem Graphen von f(x) = x<sup>2</sup>?<div class="m">g(x) = f(${bx}(${poly([[1,1],[-c,0]])})) ${sg(d)} ${ab(d)}</div>`,mc:M,
+    s:`Allgemein g(x) = a·f(b(x − c)) + d. Hier ist b = ${bx}: in x-Richtung wird mit dem Faktor ${fr(1,'b')} = ${rat(1/b)} ${b>1?'gestaucht':'gestreckt'}. Dazu kommt die Verschiebung um ${fmt(c)} in x-Richtung und um ${fmt(d)} in y-Richtung.`};
+}
+
+function trigTerm(fn,a,b,c,d){
+  const bx=b===1?'':(b===0.5?fr(1,2):fmt(b));
+  let inner=c===0?bx+'x':(b===1?poly([[1,1],[-c,0]]):bx+'('+poly([[1,1],[-c,0]])+')');
+  return`${a===1?'':a===-1?'−':fmt(a)+'·'}${fn}(${inner})${d===0?'':' '+sg(d)+' '+ab(d)}`;
+}
+function gTrigtrans(R){
+  const fn=R.pick(['sin','cos']),a=R.pick([1,2,3,4,-1,-2,-3]),b=R.pick([1,2,3,4,0.5]),c=R.pick([0,1,2,3,-1,-2]),d=R.int(-2,4);
+  const per=2/b;
+  return{q:`Gegeben ist<div class="m">f(x) = ${trigTerm(fn,a,b,c,d)}</div>Gib Amplitude, Periodenlänge und die Verschiebungen an.<div class="hint">Periodenlänge als Vielfaches von π, z. B. 2/3 für ${fr(2,3)}π.</div>`,
+    a:[A('Amplitude:',Math.abs(a),E),A('Periodenlänge:',per,E,'· π'),A('Verschiebung in x-Richtung:',c,E),A('Verschiebung in y-Richtung:',d,E)],
+    s:`Vergleich mit f(x) = a·${fn}(b(x − c)) + d: a = ${fmt(a)}, b = ${b===0.5?fr(1,2):fmt(b)}, c = ${fmt(c)}, d = ${fmt(d)}.<div class="m">Amplitude |a| = ${fmt(Math.abs(a))}<br>Periodenlänge p = ${fr('2π','b')} = ${rat(per)}π<br>${c===0?'keine Verschiebung in x-Richtung':`um ${fmt(Math.abs(c))} nach ${c>0?'rechts':'links'} verschoben`}<br>${d===0?'keine Verschiebung in y-Richtung':`um ${fmt(Math.abs(d))} nach ${d>0?'oben':'unten'} verschoben`}</div>${b>1?'In x-Richtung gestaucht. ':b<1?'In x-Richtung gestreckt. ':''}${a<0?'An der x-Achse gespiegelt.':'Nicht an der x-Achse gespiegelt.'} Wertebereich: [${fmt(d-Math.abs(a))}; ${fmt(d+Math.abs(a))}].`};
+}
+
+function gPyth(R){
+  const v=R.int(0,4);
+  if(v===0){const a=R.int(3,12),b=R.int(3,12),c=Math.hypot(a,b);
+    return{q:`In einem rechtwinkligen Dreieck sind die Katheten a = ${a} cm und b = ${b} cm lang. Berechne die Hypotenuse c.`,a:[A('c ≈',c,undefined,'cm')],
+      s:`<div class="m">c<sup>2</sup> = a<sup>2</sup> + b<sup>2</sup> &nbsp;⇒&nbsp; c = ${sq(a+'<sup>2</sup> + '+b+'<sup>2</sup>')} = ${sq(a*a+b*b)} ≈ ${fmt(c)} cm</div>`};}
+  if(v===1){const a=R.int(3,10),c=R.int(a+2,a+9),b=Math.sqrt(c*c-a*a);
+    return{q:`In einem rechtwinkligen Dreieck ist die Hypotenuse c = ${c} cm und eine Kathete a = ${a} cm lang. Berechne die andere Kathete b.`,a:[A('b ≈',b,undefined,'cm')],
+      s:`<div class="m">b = ${sq('c<sup>2</sup> − a<sup>2</sup>')} = ${sq(c+'<sup>2</sup> − '+a+'<sup>2</sup>')} = ${sq(c*c-a*a)} ≈ ${fmt(b)} cm</div>`};}
+  if(v===2){const a=R.int(2,9),b=R.int(2,9),c=R.int(2,9),d=Math.sqrt(a*a+b*b+c*c);
+    return{q:`Ein Quader hat die Kantenlängen a = ${a} cm, b = ${b} cm und c = ${c} cm. Berechne die Länge der Raumdiagonale.`,a:[A('d ≈',d,undefined,'cm')],
+      s:`Zweimal Pythagoras: Flächendiagonale e = ${sq(a+'<sup>2</sup> + '+b+'<sup>2</sup>')}, dann d = ${sq('e<sup>2</sup> + c<sup>2</sup>')}.<div class="m">d = ${sq(a+'<sup>2</sup> + '+b+'<sup>2</sup> + '+c+'<sup>2</sup>')} = ${sq(a*a+b*b+c*c)} ≈ ${fmt(d)} cm</div>`};}
+  if(v===3){const L=R.pick([4,5,6,7,8]),x=R.pick([1,1.5,2,2.5]),h=Math.sqrt(L*L-x*x);
+    return{q:`Eine ${L} m lange Leiter lehnt an einer senkrechten Wand. Ihr Fuß steht ${fmt(x)} m von der Wand entfernt. In welcher Höhe berührt sie die Wand?`,a:[A('h ≈',h,undefined,'m')],
+      s:`Die Leiter ist die Hypotenuse.<div class="m">h = ${sq(L+'<sup>2</sup> − '+fmt(x)+'<sup>2</sup>')} ≈ ${fmt(h)} m</div>`};}
+  const a=R.int(4,12),h=R.int(3,12),hs=Math.sqrt(h*h+(a/2)**2);
+  return{q:`Eine quadratische Pyramide hat die Grundkante a = ${a} cm und die Körperhöhe h = ${h} cm. Berechne die Höhe h<sub>s</sub> einer Seitenfläche.`,a:[A('h<sub>s</sub> ≈',hs,undefined,'cm')],
+    s:`Rechtwinkliges Dreieck aus h, der halben Grundkante ${fr('a',2)} und h<sub>s</sub>:<div class="m">h<sub>s</sub> = ${sq(h+'<sup>2</sup> + '+fmt(a/2)+'<sup>2</sup>')} ≈ ${fmt(hs)} cm</div>`};
+}
+
+function triSides(R){let a,b,c;do{a=R.int(4,12);b=R.int(4,12);c=R.int(4,12);}while(a+b<=c+1||a+c<=b+1||b+c<=a+1);return[a,b,c];}
+function gWinkel(R){
+  const v=R.int(0,3);
+  if(v===0){const a=R.int(3,10),b=R.int(3,10),al=dg(Math.atan(a/b));
+    return{q:`Im Dreieck ABC ist γ = 90°. Die Katheten sind a = ${a} cm und b = ${b} cm. Berechne den Winkel α.`,a:[A('α ≈',al,0.15,'°')],
+      s:`a liegt α gegenüber (Gegenkathete), b liegt an α an (Ankathete).<div class="m">tan α = ${fr('a','b')} = ${fr(a,b)} &nbsp;⇒&nbsp; α ≈ ${fmt(al,1)}°</div>`};}
+  if(v===1){const c=R.int(6,15),a=R.int(2,c-1),al=dg(Math.asin(a/c));
+    return{q:`Im Dreieck ABC ist γ = 90°. Die Hypotenuse ist c = ${c} cm, die Kathete a = ${a} cm. Berechne den Winkel α.`,a:[A('α ≈',al,0.15,'°')],
+      s:`<div class="m">sin α = ${fr('Gegenkathete','Hypotenuse')} = ${fr(a,c)} &nbsp;⇒&nbsp; α ≈ ${fmt(al,1)}°</div>`};}
+  if(v===2){const [a,b,c]=triSides(R);const s=[a,b,c],mx=Math.max(...s);const others=s.slice();others.splice(s.indexOf(mx),1);const [p,q]=others;
+    const w=dg(Math.acos((p*p+q*q-mx*mx)/(2*p*q)));
+    return{q:`Ein Dreieck hat die Seiten ${a} cm, ${b} cm und ${c} cm. Berechne den größten Innenwinkel.`,a:[A('Winkel ≈',w,0.15,'°')],
+      s:`Der größte Winkel liegt der längsten Seite (${mx} cm) gegenüber. Kosinussatz umgestellt:<div class="m">cos ω = ${fr(p+'<sup>2</sup> + '+q+'<sup>2</sup> − '+mx+'<sup>2</sup>','2·'+p+'·'+q)} = ${fr(p*p+q*q-mx*mx,2*p*q)} &nbsp;⇒&nbsp; ω ≈ ${fmt(w,1)}°</div>`};}
+  const al=R.int(30,70),c=R.int(5,12),h=c*Math.sin(rad(al));
+  return{q:`Im Dreieck ABC ist α = ${al}° und c = ${c} cm. Berechne die Höhe h<sub>c</sub>, also den Abstand von C zur Geraden AB, wenn b = c gilt.`,a:[A('h<sub>c</sub> ≈',h,undefined,'cm')],
+    s:`Die Höhe teilt das Dreieck in rechtwinklige Teildreiecke. Im Dreieck mit dem Winkel α ist b die Hypotenuse und h<sub>c</sub> die Gegenkathete:<div class="m">h<sub>c</sub> = b·sin α = ${c}·sin ${al}° ≈ ${fmt(h)} cm</div>`};
+}
+
+function gSinus(R){
+  if(R.int(0,1)===0){const al=R.int(30,80),be=R.int(25,Math.min(100,170-al)),a=R.int(4,12),b=a*Math.sin(rad(be))/Math.sin(rad(al));
+    return{q:`Im Dreieck ABC sind a = ${a} cm, α = ${al}° und β = ${be}°. Berechne b und γ.`,a:[A('b ≈',b,undefined,'cm'),A('γ =',180-al-be,E,'°')],
+      s:`Sinussatz:<div class="m">${fr('b','sin β')} = ${fr('a','sin α')} &nbsp;⇒&nbsp; b = ${fr('a·sin β','sin α')} = ${fr(a+'·sin '+be+'°','sin '+al+'°')} ≈ ${fmt(b)} cm</div>Winkelsumme: γ = 180° − ${al}° − ${be}° = ${180-al-be}°.`};}
+  const al=R.int(35,80),a=R.int(7,14),b=R.int(3,a-1),be=dg(Math.asin(b*Math.sin(rad(al))/a));
+  return{q:`Im Dreieck ABC sind a = ${a} cm, b = ${b} cm und α = ${al}°. Berechne β und γ.`,a:[A('β ≈',be,0.15,'°'),A('γ ≈',180-al-be,0.15,'°')],
+    s:`Sinussatz:<div class="m">sin β = ${fr('b·sin α','a')} = ${fr(b+'·sin '+al+'°',a)} ≈ ${fmt(b*Math.sin(rad(al))/a,4)} &nbsp;⇒&nbsp; β ≈ ${fmt(be,1)}°</div>Da b < a, ist auch β < α, deshalb ist nur diese Lösung möglich. γ ≈ 180° − ${al}° − ${fmt(be,1)}° ≈ ${fmt(180-al-be,1)}°.`};
+}
+
+function gKosinus(R){
+  if(R.int(0,1)===0){const b=R.int(4,12),c=R.int(4,12),al=R.int(30,120),a=Math.sqrt(b*b+c*c-2*b*c*Math.cos(rad(al)));
+    return{q:`Im Dreieck ABC sind b = ${b} cm, c = ${c} cm und α = ${al}°. Berechne a.`,a:[A('a ≈',a,undefined,'cm')],
+      s:`Kosinussatz:<div class="m">a<sup>2</sup> = b<sup>2</sup> + c<sup>2</sup> − 2bc·cos α = ${b}<sup>2</sup> + ${c}<sup>2</sup> − 2·${b}·${c}·cos ${al}° ≈ ${fmt(a*a)}<br>a ≈ ${fmt(a)} cm</div>`};}
+  const [a,b,c]=triSides(R),al=dg(Math.acos((b*b+c*c-a*a)/(2*b*c)));
+  return{q:`Ein Dreieck hat die Seiten a = ${a} cm, b = ${b} cm und c = ${c} cm. Berechne α.`,a:[A('α ≈',al,0.15,'°')],
+    s:`Kosinussatz nach cos α umgestellt:<div class="m">cos α = ${fr('b<sup>2</sup> + c<sup>2</sup> − a<sup>2</sup>','2bc')} = ${fr(b*b+c*c-a*a,2*b*c)} &nbsp;⇒&nbsp; α ≈ ${fmt(al,1)}°</div>`};
+}
+
+function gVolumen(R){
+  const v=R.int(0,4);
+  if(v===0){const a=R.int(2,12);return{q:`Berechne das Volumen eines Würfels mit der Kantenlänge a = ${a} cm.`,a:[A('V =',a**3,E,'cm³')],s:`<div class="m">V = a<sup>3</sup> = ${a}<sup>3</sup> = ${a**3} cm³</div>`};}
+  if(v===1){const a=R.int(2,12),b=R.int(2,9),c=R.int(2,9);return{q:`Berechne das Volumen eines Quaders mit a = ${a} cm, b = ${b} cm und c = ${c} cm.`,a:[A('V =',a*b*c,E,'cm³')],s:`<div class="m">V = a·b·c = ${a}·${b}·${c} = ${a*b*c} cm³</div>`};}
+  if(v===2){const r=R.int(2,10),V=4/3*Math.PI*r**3;return{q:`Berechne das Volumen einer Kugel mit dem Radius r = ${r} cm.`,a:[A('V ≈',V,undefined,'cm³')],s:`<div class="m">V = ${fr(4,3)}·π·r<sup>3</sup> = ${fr(4,3)}·π·${r}<sup>3</sup> ≈ ${fmt(V)} cm³</div>`};}
+  if(v===3){const g=R.int(3,10),hg=R.int(2,8),h=R.int(4,15),G=g*hg/2;
+    return{q:`Ein gerades Prisma hat als Grundfläche ein Dreieck mit g = ${g} cm und h<sub>g</sub> = ${hg} cm. Die Körperhöhe beträgt h = ${h} cm. Berechne das Volumen.`,a:[A('V =',G*h,E,'cm³')],
+      s:`<div class="m">G = ${fr(1,2)}·${g}·${hg} = ${fmt(G)} cm²<br>V = G·h = ${fmt(G)}·${h} = ${fmt(G*h)} cm³</div>`};}
+  const r=R.int(2,8),h=R.int(3,15),V=Math.PI*r*r*h;
+  return{q:`Berechne das Volumen eines Zylinders mit r = ${r} cm und h = ${h} cm.`,a:[A('V ≈',V,undefined,'cm³')],s:`Grundfläche mal Höhe:<div class="m">V = π·r<sup>2</sup>·h = π·${r}<sup>2</sup>·${h} ≈ ${fmt(V)} cm³</div>`};
+}
+
+function gOberfl(R){
+  const v=R.int(0,3);
+  if(v===0){const a=R.int(2,12);return{q:`Berechne den Oberflächeninhalt eines Würfels mit der Kantenlänge a = ${a} cm.`,a:[A('O =',6*a*a,E,'cm²')],s:`Ein Würfel hat 6 gleiche Quadrate.<div class="m">O = 6·a<sup>2</sup> = 6·${a}<sup>2</sup> = ${6*a*a} cm²</div>`};}
+  if(v===1){const a=R.int(2,12),b=R.int(2,9),c=R.int(2,9),O=2*(a*b+a*c+b*c);
+    return{q:`Berechne den Oberflächeninhalt eines Quaders mit a = ${a} cm, b = ${b} cm und c = ${c} cm.`,a:[A('O =',O,E,'cm²')],s:`<div class="m">O = 2·(ab + ac + bc) = 2·(${a*b} + ${a*c} + ${b*c}) = ${O} cm²</div>`};}
+  if(v===2){const k=R.pick([1,2,3]),a=3*k,b=4*k,c=5*k,h=R.int(4,12),O=a*b+(a+b+c)*h;
+    return{q:`Ein gerades Prisma hat als Grundfläche ein rechtwinkliges Dreieck mit den Seiten ${a} cm, ${b} cm und ${c} cm (Hypotenuse). Die Körperhöhe beträgt ${h} cm. Berechne den Oberflächeninhalt.`,a:[A('O =',O,E,'cm²')],
+      s:`O = 2·G + M, die Mantelfläche ist Umfang der Grundfläche mal Höhe.<div class="m">G = ${fr(1,2)}·${a}·${b} = ${a*b/2} cm²<br>M = (${a} + ${b} + ${c})·${h} = ${(a+b+c)*h} cm²<br>O = 2·${a*b/2} + ${(a+b+c)*h} = ${O} cm²</div>`};}
+  const r=R.int(2,8),h=R.int(3,12),O=2*Math.PI*r*r+2*Math.PI*r*h;
+  return{q:`Berechne den Oberflächeninhalt eines Zylinders mit r = ${r} cm und h = ${h} cm.`,a:[A('O ≈',O,undefined,'cm²')],
+    s:`Zwei Kreise und ein Rechteck als Mantel:<div class="m">O = 2·π·r<sup>2</sup> + 2·π·r·h = 2·π·${r}<sup>2</sup> + 2·π·${r}·${h} ≈ ${fmt(O)} cm²</div>`};
+}
+
+function gKegel(R){
+  if(R.int(0,2)<2){const r=R.int(2,9),h=R.int(3,14),s=Math.hypot(r,h),V=Math.PI*r*r*h/3,M=Math.PI*r*s;
+    return{q:`Ein Kegel hat den Radius r = ${r} cm und die Höhe h = ${h} cm. Berechne die Mantellinie s, das Volumen V und die Mantelfläche M.`,
+      a:[A('s ≈',s,undefined,'cm'),A('V ≈',V,undefined,'cm³'),A('M ≈',M,undefined,'cm²')],
+      s:`<div class="m">s = ${sq('r<sup>2</sup> + h<sup>2</sup>')} = ${sq(r+'<sup>2</sup> + '+h+'<sup>2</sup>')} ≈ ${fmt(s)} cm<br>V = ${fr(1,3)}·π·r<sup>2</sup>·h = ${fr(1,3)}·π·${r}<sup>2</sup>·${h} ≈ ${fmt(V)} cm³<br>M = π·r·s ≈ π·${r}·${fmt(s)} ≈ ${fmt(M)} cm²</div>`};}
+  const r=R.int(3,8),s=R.int(r+2,r+10),h=Math.sqrt(s*s-r*r),V=Math.PI*r*r*h/3;
+  return{q:`Ein Kegel hat den Radius r = ${r} cm und die Mantellinie s = ${s} cm. Berechne die Höhe h und das Volumen V.`,a:[A('h ≈',h,undefined,'cm'),A('V ≈',V,undefined,'cm³')],
+    s:`<div class="m">h = ${sq('s<sup>2</sup> − r<sup>2</sup>')} = ${sq(s+'<sup>2</sup> − '+r+'<sup>2</sup>')} ≈ ${fmt(h)} cm<br>V = ${fr(1,3)}·π·r<sup>2</sup>·h ≈ ${fr(1,3)}·π·${r}<sup>2</sup>·${fmt(h)} ≈ ${fmt(V)} cm³</div>`};
+}
+
+function gProzent(R){
+  const v=R.int(0,4);
+  if(v===0){const G=R.pick([80,120,250,360,480,640,1200]),p=R.pick([5,12,15,20,35,40,75]),W=G*p/100;
+    return{q:`Berechne ${p} % von ${G} €.`,a:[A('',W,E,'€')],s:`<div class="m">W = G·${fr('p',100)} = ${G}·${fmt(p/100)} = ${fmt(W)} €</div>`};}
+  if(v===1){const G=R.pick([40,50,80,200,250,400]),p=R.pick([10,15,20,25,30,45,60]),W=G*p/100;
+    return{q:`In einer Schule sind ${G} Schüler, davon fahren ${fmt(W)} mit dem Bus. Wie viel Prozent sind das?`,a:[A('',p,E,'%')],s:`<div class="m">p = ${fr('W','G')}·100 % = ${fr(fmt(W),G)}·100 % = ${p} %</div>`};}
+  if(v===2){const G=R.pick([60,80,150,240,500,1200]),p=R.pick([5,10,20,25,40,75]),W=G*p/100;
+    return{q:`${p} % eines Betrags sind ${fmt(W)} €. Wie groß ist der ganze Betrag (Grundwert)?`,a:[A('G =',G,E,'€')],s:`<div class="m">G = ${fr('W','p %')} = ${fr(fmt(W),fmt(p/100))} = ${G} €</div>`};}
+  if(v===3){const pr=R.pick([49.9,79,120,249,35,560]),p=R.pick([10,15,20,25,30]),n=pr*(1-p/100);
+    return{q:`Ein Artikel kostet ${fmt(pr)} €. Im Schlussverkauf gibt es ${p} % Rabatt. Wie viel kostet er jetzt?`,a:[A('',n,0.006,'€')],
+      s:`Es bleiben ${100-p} % übrig:<div class="m">${fmt(pr)} €·${fmt(1-p/100)} = ${fmt(n)} €</div>`};}
+  const old=R.pick([40,50,80,120,200,250]),p=R.pick([-25,-20,-10,10,15,20,30,50]),nw=old*(1+p/100);
+  return{q:`Der Preis einer Ware ändert sich von ${old} € auf ${fmt(nw)} €. Um wie viel Prozent hat sich der Preis verändert? (Bei einer Senkung negatives Vorzeichen.)`,a:[A('',p,E,'%')],
+    s:`<div class="m">${fr('neu − alt','alt')}·100 % = ${fr(fmt(nw)+' − '+old,old)}·100 % = ${fmt(p)} %</div>`};
+}
+
+function trigSvg(fn,a,b,d){
+  const W=340,H=200,xm=4*Math.PI,ymin=Math.min(-1,d-a)-0.6,ymax=Math.max(1,d+a)+0.6;
+  const X=x=>30+x/xm*(W-40),Y=y=>10+(ymax-y)/(ymax-ymin)*(H-30);
+  let g='';
+  for(let y=Math.ceil(ymin);y<=Math.floor(ymax);y++){g+=`<line x1="30" y1="${Y(y)}" x2="${W-10}" y2="${Y(y)}" stroke="#e5e1d8"/><text x="24" y="${Y(y)+4}" font-size="10" text-anchor="end">${fmt(y)}</text>`;}
+  for(let k=1;k<=8;k++){const x=k*Math.PI/2;g+=`<line x1="${X(x)}" y1="10" x2="${X(x)}" y2="${H-20}" stroke="#eeebe4"/>`;if(k%2===0)g+=`<text x="${X(x)}" y="${H-6}" font-size="11" text-anchor="middle">${k===2?'':k/2}π</text>`;else g+=`<text x="${X(x)}" y="${H-6}" font-size="9" text-anchor="middle" fill="#6b7280">${k===1?'':k}π/2</text>`;}
+  g+=`<line x1="30" y1="${Y(0)}" x2="${W-10}" y2="${Y(0)}" stroke="#1f2933"/><line x1="30" y1="10" x2="30" y2="${H-20}" stroke="#1f2933"/>`;
+  let p='';for(let i=0;i<=300;i++){const x=i/300*xm,y=a*Math[fn](b*x)+d;p+=(i?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);}
+  return`<svg viewBox="0 0 ${W} ${H}" width="340">${g}<path d="${p}" fill="none" stroke="#0f766e" stroke-width="2.2"/></svg>`;
+}
+function gTriggraph(R){
+  const v=R.int(0,3);
+  if(v===0){const vals=[['sin','0',0],['sin',fr('π',2),1],['sin','π',0],['sin',fr('3π',2),-1],['sin','2π',0],['cos','0',1],['cos',fr('π',2),0],['cos','π',-1],['cos',fr('3π',2),0],['cos','2π',1]];
+    const [f,l,val]=R.pick(vals);
+    return{q:`Bestimme ohne Taschenrechner:<div class="m">${f}(${l}) = ?</div>`,a:[A('',val,E)],
+      s:`Am Einheitskreis bzw. Graphen ablesen: sin ist die y-Koordinate, cos die x-Koordinate des Punktes auf dem Einheitskreis.<div class="m">${f}(${l}) = ${fmt(val)}</div>`};}
+  if(v===1){const f=R.pick(['sin','cos']);
+    const ns={sin:'0, π und 2π',cos:`${fr('π',2)} und ${fr('3π',2)}`};
+    const M=mc(R,ns[f],['0, π und 2π',`${fr('π',2)} und ${fr('3π',2)}`,`0, ${fr('π',2)} und π`,'π und 2π']);
+    return{q:`Welche Nullstellen hat f(x) = ${f}(x) im Intervall [0; 2π]?`,mc:M,
+      s:f==='sin'?'Der Sinusgraph startet im Ursprung und schneidet die x-Achse bei 0, π und 2π.':`Der Kosinusgraph startet bei (0|1) und schneidet die x-Achse bei ${fr('π',2)} und ${fr('3π',2)}.`};}
+  if(v===2){const fn=R.pick(['sin','cos']),a=R.pick([1,2,3]),b=R.pick([1,2,0.5]),d=R.pick([-1,0,1,2]);
+    return{q:`Die Abbildung zeigt den Graphen von f(x) = a·${fn}(b·x) + d mit a > 0 und b > 0. Lies Amplitude a, Periodenlänge und d ab.${trigSvg(fn,a,b,d)}<div class="hint">Periodenlänge als Vielfaches von π.</div>`,
+      a:[A('a =',a,E),A('Periodenlänge:',2/b,E,'· π'),A('d =',d,E)],
+      s:`Die Mittellinie liegt bei y = ${fmt(d)}, also d = ${fmt(d)}. Der Graph schwankt um ${fmt(a)} nach oben und unten, also a = ${fmt(a)}. Eine volle Schwingung dauert ${rat(2/b)}π.<div class="m">f(x) = ${trigTerm(fn,a,b,0,d)}</div>`};}
+  const f=R.pick(['sin','cos']),mx=R.r()<0.5;
+  const corr=f==='sin'?(mx?fr('π',2):fr('3π',2)):(mx?'0 und 2π':'π');
+  const M=mc(R,corr,[fr('π',2),fr('3π',2),'0 und 2π','π']);
+  return{q:`An welcher Stelle bzw. welchen Stellen im Intervall [0; 2π] hat f(x) = ${f}(x) ein ${mx?'Maximum':'Minimum'}?`,mc:M,
+    s:`${f}(x) nimmt Werte zwischen −1 und 1 an. ${f==='sin'?`sin(${fr('π',2)}) = 1, sin(${fr('3π',2)}) = −1.`:`cos(0) = cos(2π) = 1, cos(π) = −1.`}`};
+}
+
+function gQuadgl(R){
+  const v=R.int(0,3);
+  if(v===0){let r1,r2;do{r1=R.int(-6,6);r2=R.int(-6,6);}while(r1===r2);const p=-(r1+r2),q=r1*r2;
+    return{q:`Löse die Gleichung.<div class="m">${poly([[1,2],[p,1],[q,0]])} = 0</div>`,a:[A('x<sub>1</sub> =',r1,E),A('x<sub>2</sub> =',r2,E)],set:true,
+      s:`pq-Formel mit p = ${fmt(p)} und q = ${fmt(q)}:<div class="m">x<sub>1,2</sub> = −${fr('p',2)} ± ${sq('('+fr('p',2)+')<sup>2</sup> − q')} = ${fmt(-p/2)} ± ${sq(fmt((p/2)**2)+' − '+P(q))} = ${fmt(-p/2)} ± ${fmt(Math.abs(r1-r2)/2)}</div>x<sub>1</sub> = ${fmt(Math.max(r1,r2))}, x<sub>2</sub> = ${fmt(Math.min(r1,r2))}. Probe mit Vieta: x<sub>1</sub> + x<sub>2</sub> = −p, x<sub>1</sub>·x<sub>2</sub> = q.`};}
+  if(v===1){const a=R.pick([2,3,-1,-2]);let r1,r2;do{r1=R.int(-5,5);r2=R.int(-5,5);}while(r1===r2);const p=-(r1+r2),q=r1*r2;
+    return{q:`Löse die Gleichung.<div class="m">${poly([[a,2],[a*p,1],[a*q,0]])} = 0</div>`,a:[A('x<sub>1</sub> =',r1,E),A('x<sub>2</sub> =',r2,E)],set:true,
+      s:`Zuerst durch ${fmt(a)} teilen (Normalform):<div class="m">${poly([[1,2],[p,1],[q,0]])} = 0</div>Dann pq-Formel: x = ${fmt(-p/2)} ± ${sq(fmt((p/2)**2)+' − '+P(q))} ⇒ x<sub>1</sub> = ${fmt(Math.max(r1,r2))}, x<sub>2</sub> = ${fmt(Math.min(r1,r2))}.`};}
+  if(v===2){const c=R.int(-4,4),k=R.int(1,8);
+    return{q:`Löse die Gleichung.<div class="m">${c===0?'x':'('+poly([[1,1],[-c,0]])+')'}<sup>2</sup> = ${k*k}</div>`,a:[A('x<sub>1</sub> =',c+k,E),A('x<sub>2</sub> =',c-k,E)],set:true,
+      s:`Wurzel ziehen – dabei an beide Vorzeichen denken:<div class="m">${c===0?'x':poly([[1,1],[-c,0]])} = ±${k} &nbsp;⇒&nbsp; x<sub>1</sub> = ${fmt(c+k)}, x<sub>2</sub> = ${fmt(c-k)}</div>`};}
+  const a=R.pick([1,2,3]),b=R.pick([-6,-5,-4,-3,3,4,6,8]);
+  return{q:`Löse die Gleichung.<div class="m">${poly([[a,2],[a*b,1]])} = 0</div>`,a:[A('x<sub>1</sub> =',0,E),A('x<sub>2</sub> =',-b,E)],set:true,
+    s:`x ausklammern, dann Satz vom Nullprodukt:<div class="m">${a===1?'':a}x(${poly([[1,1],[b,0]])}) = 0 &nbsp;⇒&nbsp; x<sub>1</sub> = 0 oder x<sub>2</sub> = ${fmt(-b)}</div>`};
+}
+
+function gDefwert(R){
+  const v=R.int(0,5);let a;do{a=R.int(-5,5);}while(a===0);let c,d;do{c=R.int(-4,4);d=R.int(-4,4);}while(c===d||d===0);
+  const xa=poly([[1,1],[-a,0]]);
+  if(v===0){const M=mc(R,`D = {x | x ≥ ${fmt(a)}}`,[`D = {x | x > ${fmt(a)}}`,`D = {x | x ≤ ${fmt(a)}}`,'D = ℝ',`D = {x | x ≥ ${fmt(-a)}}`]);
+    return{q:`Bestimme den maximalen Definitionsbereich.<div class="m">f(x) = ${sq(xa)}</div>`,mc:M,s:`Unter der Wurzel darf keine negative Zahl stehen: ${xa} ≥ 0 ⇒ x ≥ ${fmt(a)}.`};}
+  if(v===1){const M=mc(R,`D = ℝ \\ {${fmt(a)}}`,[`D = ℝ \\ {${fmt(-a)}}`,'D = ℝ \\ {0}','D = ℝ']);
+    return{q:`Bestimme den maximalen Definitionsbereich.<div class="m">f(x) = ${fr(1,xa)}</div>`,mc:M,s:`Der Nenner darf nicht 0 werden: ${xa} = 0 für x = ${fmt(a)}. Also D = ℝ \\ {${fmt(a)}}.`};}
+  const pq=`(${poly([[1,1],[-c,0]])})<sup>2</sup>`;
+  if(v===2){const M=mc(R,`W = {y | y ≥ ${fmt(d)}}`,[`W = {y | y ≤ ${fmt(d)}}`,'W = ℝ',`W = {y | y ≥ ${fmt(c)}}`]);
+    return{q:`Bestimme den Wertebereich.<div class="m">f(x) = ${pq} ${sg(d)} ${ab(d)}</div>`,mc:M,s:`Nach oben geöffnete Parabel mit Scheitelpunkt S(${fmt(c)}|${fmt(d)}). Der kleinste Funktionswert ist ${fmt(d)}.`};}
+  if(v===3){const M=mc(R,`W = {y | y ≤ ${fmt(d)}}`,[`W = {y | y ≥ ${fmt(d)}}`,'W = ℝ',`W = {y | y ≤ ${fmt(c)}}`]);
+    return{q:`Bestimme den Wertebereich.<div class="m">f(x) = −${pq} ${sg(d)} ${ab(d)}</div>`,mc:M,s:`Nach unten geöffnete Parabel mit Scheitelpunkt S(${fmt(c)}|${fmt(d)}). Der größte Funktionswert ist ${fmt(d)}.`};}
+  if(v===4){const k=R.pick([1,2,3]);const M=mc(R,`W = {y | y > ${fmt(d)}}`,[`W = {y | y ≥ ${fmt(d)}}`,'W = ℝ','W = {y | y > 0}']);
+    return{q:`Bestimme den Wertebereich.<div class="m">f(x) = ${k===1?'':k+'·'}2<sup>x</sup> ${sg(d)} ${ab(d)}</div>`,mc:M,s:`${k===1?'':k+'·'}2<sup>x</sup> ist immer größer als 0, erreicht 0 aber nie (Asymptote). Durch die Verschiebung um ${fmt(d)} gilt y > ${fmt(d)}.`};}
+  const k=R.pick([1,2,3]);
+  const M=mc(R,`W = [${fmt(d-k)}; ${fmt(d+k)}]`,[`W = [−${k}; ${k}]`,`W = [${fmt(d-1)}; ${fmt(d+1)}]`,'W = ℝ']);
+  return{q:`Bestimme den Wertebereich.<div class="m">f(x) = ${k===1?'':k+'·'}sin(x) ${sg(d)} ${ab(d)}</div>`,mc:M,s:`sin(x) liegt zwischen −1 und 1. Mal ${k} und plus ${fmt(d)} ergibt Werte zwischen ${fmt(d-k)} und ${fmt(d+k)}.`};
+}
+
+function gExpgl(R){
+  const v=R.int(0,3);
+  if(v===0){const b=R.pick([2,3,5,10]),k=R.int(2,b===2?6:4),m=R.pick([0,0,1,-1,2]);
+    const lhs=m===0?`${b}<sup>x</sup>`:`${b}<sup>x ${sg(m)} ${ab(m)}</sup>`;
+    return{q:`Löse ohne Taschenrechner.<div class="m">${lhs} = ${fmt(b**k)}</div>`,a:[A('x =',k-m,E)],
+      s:`Rechte Seite als Potenz zur gleichen Basis schreiben: ${fmt(b**k)} = ${b}<sup>${k}</sup>. Dann Exponenten vergleichen:<div class="m">${m===0?'x':'x '+sg(m)+' '+ab(m)} = ${k} &nbsp;⇒&nbsp; x = ${fmt(k-m)}</div>`};}
+  if(v===1){const a=R.pick([2,3,5,4]),b=R.pick([1.5,2,3,1.2,0.8]),c=R.pick([20,50,100,200,500]);const x=Math.log(c/a)/Math.log(b);
+    return{q:`Löse die Gleichung. Runde auf zwei Nachkommastellen.<div class="m">${a}·${fmt(b)}<sup>x</sup> = ${c}</div>`,a:[A('x ≈',x,0.011)],
+      s:`Erst durch ${a} teilen, dann logarithmieren:<div class="m">${fmt(b)}<sup>x</sup> = ${fmt(c/a,4)}<br>x = ${fr('log('+fmt(c/a,4)+')','log('+fmt(b)+')')} ≈ ${fmt(x)}</div>`};}
+  if(v===2){const p=R.pick([2,3,4,5,6,8]),x=Math.log(2)/Math.log(1+p/100);
+    return{q:`Ein Kapital wird mit ${p} % pro Jahr verzinst. Nach wie vielen Jahren hat es sich verdoppelt? (Auf zwei Nachkommastellen.)`,a:[A('t ≈',x,0.02,'Jahre')],
+      s:`Ansatz K·${fmt(1+p/100)}<sup>t</sup> = 2K, K kürzt sich heraus:<div class="m">${fmt(1+p/100)}<sup>t</sup> = 2 &nbsp;⇒&nbsp; t = ${fr('log 2','log '+fmt(1+p/100))} ≈ ${fmt(x)}</div>Also nach etwa ${Math.ceil(x)} Jahren.`};}
+  const p=R.pick([10,15,20,25,30]),x=Math.log(0.5)/Math.log(1-p/100);
+  return{q:`Ein Stoff nimmt pro Stunde um ${p} % ab. Nach wie vielen Stunden ist nur noch die Hälfte vorhanden? (Auf zwei Nachkommastellen.)`,a:[A('t ≈',x,0.02,'h')],
+    s:`<div class="m">${fmt(1-p/100)}<sup>t</sup> = 0,5 &nbsp;⇒&nbsp; t = ${fr('log 0,5','log '+fmt(1-p/100))} ≈ ${fmt(x)} h</div>`};
+}
+
+function gQuadfkt(R){
+  const v=R.int(0,3);
+  if(v===0){const a=R.pick([-2,-1,-0.5,0.5,1,2,3]),xs=R.int(-3,3),ys=R.int(-4,5),dx=R.pick([-2,-1,1,2]),xP=xs+dx,yP=ys+a*dx*dx;
+    return{q:`Eine Parabel hat den Scheitelpunkt S(${fmt(xs)}|${fmt(ys)}) und verläuft durch P(${fmt(xP)}|${fmt(yP)}). Bestimme die Funktionsgleichung in Normalform f(x) = ax<sup>2</sup> + bx + c.`,
+      a:[A('a =',a,E),A('b =',-2*a*xs,E),A('c =',a*xs*xs+ys,E)],
+      s:`Scheitelpunktform f(x) = a(x − ${P(xs)})<sup>2</sup> + ${P(ys)}, P einsetzen:<div class="m">${fmt(yP)} = a·(${fmt(xP)} − ${P(xs)})<sup>2</sup> ${sg(ys)} ${ab(ys)} = ${fmt(dx*dx)}a ${sg(ys)} ${ab(ys)} &nbsp;⇒&nbsp; a = ${rat(a)}</div>Ausmultiplizieren (binomische Formel):<div class="m">f(x) = ${rat(a)}(${poly([[1,1],[-xs,0]])})<sup>2</sup> ${sg(ys)} ${ab(ys)} = ${poly([[a,2],[-2*a*xs,1],[a*xs*xs+ys,0]])}</div>`};}
+  if(v===1){const a=R.pick([-2,-1,1,2,0.5]);let x1,x2;do{x1=R.int(-4,4);x2=R.int(-4,4);}while(x1===x2||x1*x2===0);const q=a*x1*x2;
+    return{q:`Eine Parabel hat die Nullstellen x<sub>1</sub> = ${fmt(x1)} und x<sub>2</sub> = ${fmt(x2)} und schneidet die y-Achse bei ${fmt(q)}. Bestimme die Funktionsgleichung in Normalform f(x) = ax<sup>2</sup> + bx + c.`,
+      a:[A('a =',a,E),A('b =',-a*(x1+x2),E),A('c =',q,E)],
+      s:`Linearfaktorform f(x) = a(x − ${P(x1)})(x − ${P(x2)}). Punkt (0|${fmt(q)}) einsetzen:<div class="m">${fmt(q)} = a·${P(-x1)}·${P(-x2)} = ${fmt(x1*x2)}a &nbsp;⇒&nbsp; a = ${rat(a)}</div><div class="m">f(x) = ${rat(a)}(${poly([[1,1],[-x1,0]])})(${poly([[1,1],[-x2,0]])}) = ${poly([[a,2],[-a*(x1+x2),1],[q,0]])}</div>`};}
+  if(v===2){const a=R.pick([1,-1,2,-2,3]),xs=R.int(-4,4),ys=R.int(-5,5);
+    return{q:`Wandle in die Normalform f(x) = ax<sup>2</sup> + bx + c um.<div class="m">f(x) = ${a===1?'':a===-1?'−':fmt(a)}(${poly([[1,1],[-xs,0]])})<sup>2</sup> ${sg(ys)} ${ab(ys)}</div>`,
+      a:[A('a =',a,E),A('b =',-2*a*xs,E),A('c =',a*xs*xs+ys,E)],
+      s:`Binomische Formel, dann ausmultiplizieren:<div class="m">= ${a===1?'':fmt(a)+'·'}(${poly([[1,2],[-2*xs,1],[xs*xs,0]])}) ${sg(ys)} ${ab(ys)} = ${poly([[a,2],[-2*a*xs,1],[a*xs*xs+ys,0]])}</div>`};}
+  const h=R.int(-4,4),b=2*h,c=R.int(-6,8);
+  return{q:`Bestimme den Scheitelpunkt mit quadratischer Ergänzung.<div class="m">f(x) = ${poly([[1,2],[b,1],[c,0]])}</div>`,a:[A('x<sub>S</sub> =',-h,E),A('y<sub>S</sub> =',c-h*h,E)],
+    s:`<div class="m">f(x) = x<sup>2</sup> ${sg(b)} ${ab(b)}x + ${fmt(h*h)} − ${fmt(h*h)} ${sg(c)} ${ab(c)} = (${poly([[1,1],[h,0]])})<sup>2</sup> ${sg(c-h*h)} ${ab(c-h*h)}</div>Scheitelpunkt S(${fmt(-h)}|${fmt(c-h*h)}).`};
+}
+
+function gDiskr(R){
+  const v=R.int(0,2);
+  if(v===0){const p=R.pick([-6,-4,-2,2,4,6,8,-8]),D0=R.pick([-4,-1,0,0,1,4,9,7]),q=(p/2)**2-D0,n=D0>0?2:D0===0?1:0;
+    return{q:`Bestimme die Diskriminante D = (${fr('p',2)})<sup>2</sup> − q und gib an, wie viele Lösungen die Gleichung hat.<div class="m">${poly([[1,2],[p,1],[q,0]])} = 0</div>`,
+      a:[A('D =',D0,E),A('Anzahl Lösungen:',n,E)],
+      s:`p = ${fmt(p)}, q = ${fmt(q)}:<div class="m">D = (${fr(fmt(p),2)})<sup>2</sup> − ${P(q)} = ${fmt((p/2)**2)} − ${P(q)} = ${fmt(D0)}</div>D > 0: zwei Lösungen, D = 0: eine Lösung, D < 0: keine Lösung. Hier: ${n===1?'eine Lösung':n+' Lösungen'}.`};}
+  const p=R.pick([-8,-6,-4,-2,2,4,6,8,10]),g=(p/2)**2;
+  if(v===1)return{q:`Für welchen Wert von q hat die Gleichung genau eine Lösung?<div class="m">${poly([[1,2],[p,1]])} + q = 0</div>`,a:[A('q =',g,E)],
+    s:`Genau eine Lösung, wenn D = 0:<div class="m">(${fr(fmt(p),2)})<sup>2</sup> − q = 0 &nbsp;⇒&nbsp; q = ${fmt(g)}</div>`};
+  return{q:`Die Gleichung ${poly([[1,2],[p,1]])} + q = 0 hat keine Lösung, wenn q größer als eine bestimmte Zahl ist. Gib diese Zahl an.`,a:[A('q >',g,E)],
+    s:`Keine Lösung, wenn D < 0:<div class="m">${fmt(g)} − q < 0 &nbsp;⇒&nbsp; q > ${fmt(g)}</div>`};
+}
+
+/* ===================== THEMEN & PLAN ===================== */
+const TOPICS=[
+ ['terme','Terme vereinfachen und interpretieren','Minusklammer, Ausklammern, gleichnamige Terme zusammenfassen, Zahlen einsetzen',gTerme,1],
+ ['masse','Umwandeln von Maßeinheiten','Längen-, Flächen- und Volumenmaße',gMasse,1],
+ ['formeln','Formeln umstellen','',gFormeln,0],
+ ['wkt','Wahrscheinlichkeitsrechnung','Baumdiagramm, Pfad- und Summenregel, Laplace-Experiment',gWkt,0],
+ ['flaechen','Flächeninhalte','Dreieck, Rechteck, Trapez, Kreis',gFlaechen,0],
+ ['netz','Netz eines Prismas','',gNetz,0],
+ ['strahlen','Strahlensätze','',gStrahlen,0],
+ ['potenz','Potenzfunktionen','Hyperbel und Parabel, Symmetrieverhalten',gPotenz,1],
+ ['punktprobe','Punktprobe bei Funktionen','',gPunktprobe,1],
+ ['expfkt','Exponentialfunktionen y = a·b<sup>x</sup>','',gExpfkt,0],
+ ['gls','Gleichungssysteme','Einsetzungsverfahren',gGls,1],
+ ['transf','Transformationen g(x) = a·f(b(x − c)) + d','',gTransf,1],
+ ['trigtrans','Transformation der Sinus- und Kosinusfunktion','Amplitude, Periodenlänge, Verschiebungen, Spiegelung',gTrigtrans,1],
+ ['pythagoras','Satz des Pythagoras','auch in dreidimensionalen Figuren',gPyth,0],
+ ['aehnlich','Ähnliche Dreiecke','',gAehnlich,0],
+ ['winkel','Winkel in allgemeinen Dreiecken bestimmen','',gWinkel,0],
+ ['sinussatz','Sinussatz','',gSinus,0],
+ ['kosinussatz','Kosinussatz','',gKosinus,0],
+ ['volumen','Volumen','Würfel, Quader, Kugel, Prisma, Zylinder',gVolumen,0],
+ ['oberflaeche','Oberflächeninhalt','Würfel, Quader, Prisma',gOberfl,0],
+ ['prozent','Prozentrechnung','',gProzent,0],
+ ['triggraph','Graphen von Sinus und Kosinus','',gTriggraph,1],
+ ['quadgl','Lösen quadratischer Gleichungen','',gQuadgl,1],
+ ['defwert','Definitions- und Wertebereich','',gDefwert,1],
+ ['winkelsumme','Winkelsumme im Dreieck','',gWinkelsumme,1],
+ ['expgl','Lösen von Exponentialgleichungen','',gExpgl,0],
+ ['gerade','Geradengleichung aus zwei Punkten','',gGerade,1],
+ ['kegel','Mantelfläche und Volumen eines Kegels','',gKegel,0],
+ ['quadfkt','Aufstellen quadratischer Funktionsgleichungen','Scheitelpunktform, Normalform, Linearfaktorzerlegung',gQuadfkt,1],
+ ['diskr','Diskriminante bei der pq-Formel','',gDiskr,1],
+].map(([id,name,detail,gen,ohne])=>({id,name,detail,gen,ohne:!!ohne}));
+const T=Object.fromEntries(TOPICS.map(t=>[t.id,t]));
+
+const WEEKS=[
+ ['2026-12-02','2026-12-06','1. Dezemberwoche',['terme','masse','formeln','winkelsumme','gerade']],
+ ['2026-12-07','2026-12-13','2. Dezemberwoche',['flaechen','netz','strahlen','aehnlich']],
+ ['2026-12-14','2026-12-20','3. Dezemberwoche',['wkt','prozent']],
+ ['2026-12-21','2027-01-03','Weihnachtsferien: Wiederholung',null],
+ ['2027-01-04','2027-01-10','1. Januarwoche',['potenz','punktprobe','gls','expfkt']],
+ ['2027-01-11','2027-01-17','2. Januarwoche',['transf','trigtrans','defwert']],
+ ['2027-01-18','2027-01-24','3. Januarwoche',['pythagoras','trigtrans','triggraph','winkel','sinussatz','kosinussatz']],
+ ['2027-01-25','2027-01-31','4. Januarwoche',['winkel','sinussatz','kosinussatz','triggraph']],
+ ['2027-02-01','2027-02-07','1. Februarwoche',['volumen','oberflaeche','kegel','quadgl','quadfkt','diskr']],
+ ['2027-02-08','2027-02-14','2. Februarwoche',['quadfkt','diskr','quadgl']],
+ ['2027-02-15','2027-02-21','3. Februarwoche',['expgl']],
+ ['2027-02-22','2027-02-28','Generalprobe: alles gemischt',null],
+].map(([f,t,label,focus])=>({f,t,label,focus}));
+const FERIEN=[['2026-12-07','2027-01-03']];
+
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function buildPlan(){
+  const days=[],last={},cnt={},introduced=new Set();
+  TOPICS.forEach(t=>{last[t.id]=-1e9;cnt[t.id]=0;});
+  const lru=(cands,excl)=>{const c=cands.filter(x=>!excl.includes(x));if(!c.length)return null;return c.reduce((b,x)=>(last[x]<last[b]||(last[x]===last[b]&&cnt[x]<cnt[b]))?x:b);};
+  const few=(cands,excl)=>{const c=cands.filter(x=>!excl.includes(x));if(!c.length)return null;return c.reduce((b,x)=>(cnt[x]<cnt[b]||(cnt[x]===cnt[b]&&last[x]<last[b]))?x:b);};
+  const use=(id,i)=>{last[id]=i;cnt[id]++;};
+  for(let i=0;;i++){
+    const d=new Date(2026,11,2+i),s=iso(d);if(s>'2027-02-28')break;
+    const w=WEEKS.find(w=>s>=w.f&&s<=w.t);
+    if(w.focus)w.focus.forEach(x=>introduced.add(x));
+    const intro=[...introduced];
+    const focus=w.focus||intro;
+    const t1=lru(focus,[]);use(t1,i);
+    const ohneC=intro.filter(x=>T[x].ohne);
+    let t3=few(ohneC,[t1])||lru(focus,[t1])||t1;use(t3,i);
+    let t2=few(intro,[t1,t3])||lru(focus,[t1])||t1;use(t2,i);
+    days.push({i,date:d,iso:s,week:w,tasks:[[t1,w.focus?'Schwerpunkt der Woche':'Wiederholung'],[t2,'Wiederholung'],[t3,'Ohne Taschenrechner']],
+      ferien:FERIEN.some(([a,b])=>s>=a&&s<=b)});
+  }
+  return days;
+}
+function makeTask(id,seed){const t=T[id].gen(mkR(seed));t.topic=id;return t;}
+function parseNum(s){
+  if(s==null)return null;s=String(s).trim().replace(/[\s ]/g,'').replace(/[−–]/g,'-').replace(/,/g,'.').replace(/[%°€]|π/g,'');
+  if(s==='')return null;
+  if(s.includes('/')){const [a,b]=s.split('/');const x=parseFloat(a),y=parseFloat(b);if(isNaN(x)||isNaN(y)||y===0)return null;return x/y;}
+  const v=Number(s);return isNaN(v)?null:v;
+}
+function okVal(inp,ans){const v=parseNum(inp);if(v===null)return false;const tol=ans.tol!==undefined?ans.tol:Math.max(0.011,Math.abs(ans.v)*0.01);return Math.abs(v-ans.v)<=tol+1e-12;}
+/* ===================== ENDE KERN ===================== */
+</script>
+
+<script>
+/* ===================== OBERFLÄCHE ===================== */
+const PLAN=buildPlan();
+const store={get(k,d){try{const v=localStorage.getItem('zk10_'+k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem('zk10_'+k,JSON.stringify(v));}catch(e){}}};
+let done=store.get('done',{}),check=store.get('check',{});
+const main=document.getElementById('main');
+const WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
+const dstr=d=>`${WD[d.getDay()]}, ${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`;
+const todayIdx=()=>{const s=iso(new Date());if(s<PLAN[0].iso)return 0;const i=PLAN.findIndex(p=>p.iso===s);return i<0?PLAN.length-1:i;};
+let cur=todayIdx();
+
+function progress(){
+  const n=Object.keys(done).length;
+  document.getElementById('progbar').style.width=(100*n/PLAN.length)+'%';
+  const left=Math.max(0,Math.round((new Date(2027,1,28)-new Date(new Date().toDateString()))/864e5));
+  document.getElementById('progtxt').textContent=`${n} von ${PLAN.length} Tagen erledigt · noch ${left} Tage bis zum 28.02.`;
+}
+
+function renderTask(t,num,label){
+  const box=document.createElement('div');box.className='card task';
+  box.innerHTML=`<h3>${num?'Aufgabe '+num+': ':''}${T[t.topic].name}</h3><div><span class="badge${label==='Ohne Taschenrechner'?' ohne':''}">${label}</span></div><div class="q">${t.q}</div>`;
+  const fb=document.createElement('div');fb.className='fb';
+  const sol=document.createElement('div');sol.className='sol';sol.innerHTML='<b>Lösung</b><br>'+t.s;
+  if(t.mc){
+    const wrap=document.createElement('div');wrap.className='mc';
+    t.mc.opts.forEach((o,i)=>{const b=document.createElement('button');b.innerHTML=o;b.onclick=()=>{
+      [...wrap.children].forEach(x=>x.classList.remove('ok','bad'));
+      if(i===t.mc.c){b.classList.add('ok');fb.className='fb ok';fb.textContent='Richtig!';sol.classList.add('show');}
+      else{b.classList.add('bad');fb.className='fb bad';fb.textContent='Leider falsch. Versuch es noch einmal oder schau dir die Lösung an.';}
+    };wrap.appendChild(b);});
+    box.appendChild(wrap);
+  }else{
+    const wrap=document.createElement('div');wrap.className='ans';const ins=[];
+    t.a.forEach(a=>{const l=document.createElement('label');l.innerHTML=a.l?`<span>${a.l}</span>`:'';const inp=document.createElement('input');inp.type='text';inp.autocomplete='off';l.appendChild(inp);if(a.u){const u=document.createElement('span');u.innerHTML=a.u;l.appendChild(u);}wrap.appendChild(l);ins.push(inp);
+      inp.addEventListener('keydown',e=>{if(e.key==='Enter')chk();});});
+    box.appendChild(wrap);
+    const chk=()=>{
+      let res;
+      if(t.set&&ins.length===2){const o1=okVal(ins[0].value,t.a[0])&&okVal(ins[1].value,t.a[1]),o2=okVal(ins[0].value,t.a[1])&&okVal(ins[1].value,t.a[0]);
+        res=(o1||o2)?[true,true]:[okVal(ins[0].value,t.a[0])||okVal(ins[0].value,t.a[1]),okVal(ins[1].value,t.a[0])||okVal(ins[1].value,t.a[1])];}
+      else res=ins.map((inp,i)=>okVal(inp.value,t.a[i]));
+      ins.forEach((inp,i)=>{inp.classList.remove('ok','bad');if(inp.value.trim()!=='')inp.classList.add(res[i]?'ok':'bad');});
+      const all=res.every(Boolean);
+      fb.className='fb '+(all?'ok':'bad');fb.textContent=all?'Richtig!':(ins.some(x=>x.value.trim()==='')?'Bitte alle Felder ausfüllen.':'Noch nicht ganz. Prüfe die rot markierten Felder.');
+      if(all)sol.classList.add('show');
+    };
+    const btns=document.createElement('div');btns.className='btns';
+    const b1=document.createElement('button');b1.className='btn';b1.textContent='Prüfen';b1.onclick=chk;
+    const b2=document.createElement('button');b2.className='btn sec';b2.textContent='Lösung zeigen';b2.onclick=()=>sol.classList.toggle('show');
+    btns.append(b1,b2);box.appendChild(btns);
+  }
+  if(t.mc){const btns=document.createElement('div');btns.className='btns';const b2=document.createElement('button');b2.className='btn sec';b2.textContent='Lösung zeigen';b2.onclick=()=>sol.classList.toggle('show');btns.append(b2);box.appendChild(btns);}
+  box.append(fb,sol);return box;
+}
+
+function vHeute(){
+  const p=PLAN[cur];main.innerHTML='';
+  const h=document.createElement('div');h.className='card';
+  const isToday=p.iso===iso(new Date());
+  h.innerHTML=`<div class="dayhead"><button class="navbtn" id="prev" ${cur===0?'disabled':''}>‹</button><h2>Tag ${cur+1}: ${dstr(p.date)}${isToday?' (heute)':''}</h2><button class="navbtn" id="next" ${cur===PLAN.length-1?'disabled':''}>›</button></div>
+  <div class="meta"><span class="badge">${p.week.label}</span>${p.ferien?'<span class="badge fer">Ferien</span>':''}</div>
+  <div class="meta">Drei Aufgaben, etwa 15 Minuten. Rechne zuerst auf Papier und trage dann dein Ergebnis ein.</div>`;
+  main.appendChild(h);
+  h.querySelector('#prev').onclick=()=>{cur--;vHeute();scrollTo(0,0);};
+  h.querySelector('#next').onclick=()=>{cur++;vHeute();scrollTo(0,0);};
+  p.tasks.forEach(([id,label],k)=>main.appendChild(renderTask(makeTask(id,1000+p.i*10+k),k+1,label)));
+  const b=document.createElement('button');const isD=!!done[p.iso];
+  b.className='btn big'+(isD?' done':'');b.textContent=isD?'✓ Erledigt (zum Zurücksetzen tippen)':'Tag als erledigt markieren';
+  b.onclick=()=>{if(done[p.iso])delete done[p.iso];else done[p.iso]=1;store.set('done',done);progress();vHeute();};
+  main.appendChild(b);
+}
+
+function vPlan(){
+  main.innerHTML='';const ti=todayIdx();
+  WEEKS.forEach(w=>{
+    const c=document.createElement('div');c.className='card week';
+    const top=w.focus?w.focus.map(x=>T[x].name).join(' · '):'Alle bisherigen Themen gemischt';
+    c.innerHTML=`<h3>${w.label}</h3><div class="meta" style="margin-bottom:8px">${top}</div>`;
+    const g=document.createElement('div');g.className='days';
+    PLAN.filter(p=>p.week===w).forEach(p=>{const b=document.createElement('button');b.className='day'+(done[p.iso]?' done':'')+(p.i===ti&&p.iso===iso(new Date())?' today':'');
+      b.innerHTML=`<b>${done[p.iso]?'✓ ':''}${dstr(p.date)}</b><span>${p.tasks.map(([id])=>T[id].name.replace(/<[^>]+>/g,'').split(/[ (:]/)[0]).join(', ')}</span>`;
+      b.onclick=()=>{cur=p.i;show('heute');};g.appendChild(b);});
+    c.appendChild(g);main.appendChild(c);
+  });
+}
+
+function vCheck(){
+  main.innerHTML='';const c=document.createElement('div');c.className='card';
+  const wk=id=>{const w=WEEKS.find(w=>w.focus&&w.focus.includes(id));return w?w.label:'';};
+  const k=Object.values(check).filter(x=>x==='k').length;
+  c.innerHTML=`<h2 style="margin-top:0;font-size:1.15rem">Checkliste ZK 10</h2><div class="meta">Schätze ehrlich ein, was du schon kannst. ${k} von ${TOPICS.length} Themen sitzen.</div>`;
+  const tb=document.createElement('table');tb.innerHTML='<tr><th>Thema</th><th>Kann ich?</th></tr>';
+  TOPICS.forEach(t=>{const tr=document.createElement('tr');
+    tr.innerHTML=`<td><b>${t.name}</b>${t.detail?'<br><span class="hint">'+t.detail+'</span>':''}<br><span class="hint">${wk(t.id)}</span></td><td><div class="tog"><button class="k${check[t.id]==='k'?' on':''}">Kann ich</button><button class="n${check[t.id]==='n'?' on':''}">Kann ich nicht</button><button class="u">Üben</button></div></td>`;
+    const [bk,bn,bu]=tr.querySelectorAll('button');
+    bk.onclick=()=>{check[t.id]=check[t.id]==='k'?undefined:'k';store.set('check',check);vCheck();};
+    bn.onclick=()=>{check[t.id]=check[t.id]==='n'?undefined:'n';store.set('check',check);vCheck();};
+    bu.onclick=()=>{freiTopic=t.id;show('frei');};
+    tb.appendChild(tr);});
+  c.appendChild(tb);main.appendChild(c);
+}
+
+let freiTopic='terme';
+function vFrei(){
+  main.innerHTML='';const c=document.createElement('div');c.className='card';
+  c.innerHTML=`<h2 style="margin-top:0;font-size:1.15rem">Freies Üben</h2><div class="meta" style="margin-bottom:8px">Wähle ein Thema und lass dir beliebig viele neue Aufgaben erzeugen.</div>`;
+  const sel=document.createElement('select');
+  sel.innerHTML='<option value="__mix">Zufällig gemischt</option><option value="__nicht">Nur Themen „Kann ich nicht“</option>'+TOPICS.map(t=>`<option value="${t.id}">${t.name.replace(/<[^>]+>/g,'')}</option>`).join('');
+  sel.value=freiTopic;const b=document.createElement('button');b.className='btn';b.textContent='Neue Aufgabe';b.style.marginTop='8px';
+  const out=document.createElement('div');
+  const gen=()=>{freiTopic=sel.value;let pool=TOPICS.map(t=>t.id);if(sel.value==='__nicht'){pool=pool.filter(x=>check[x]==='n');if(!pool.length){out.innerHTML='<div class="card">Du hast noch kein Thema als „Kann ich nicht“ markiert (siehe Checkliste).</div>';return;}}
+    const id=sel.value.startsWith('__')?pool[Math.floor(Math.random()*pool.length)]:sel.value;
+    out.innerHTML='';out.appendChild(renderTask(makeTask(id,Math.floor(Math.random()*1e9)),'',T[id].ohne?'Ohne Taschenrechner möglich':'Übung'));};
+  b.onclick=gen;sel.onchange=gen;
+  c.append(sel,document.createElement('br'),b);main.append(c,out);gen();
+}
+
+function vInfo(){
+  main.innerHTML=`<div class="card info"><h2 style="margin-top:0;font-size:1.15rem">Zur Zentralen Klassenarbeit</h2>
+  <ul><li>Hilfsmittel: Tafelwerk und nicht-graphikfähiger Taschenrechner</li><li>bis zu 35 Minuten hilfsmittelfreier Teil</li><li>insgesamt 135 Minuten</li></ul>
+  <h2 style="font-size:1.05rem">So funktioniert der Übungsplan</h2>
+  <ul><li>Jeden Tag gibt es drei Aufgaben, zusammen etwa 15 Minuten.</li>
+  <li><b>Aufgabe 1</b> gehört zum Schwerpunkt der Woche, <b>Aufgabe 2</b> wiederholt ein früheres Thema, <b>Aufgabe 3</b> löst du ohne Taschenrechner (Training für den hilfsmittelfreien Teil).</li>
+  <li>Rechne auf Papier, trage dein Ergebnis ein und tippe auf „Prüfen“. Dezimalzahlen mit Komma oder Punkt, Brüche als 3/4. Bei gerundeten Ergebnissen reichen zwei Nachkommastellen.</li>
+  <li>Hake den Tag ab, wenn du fertig bist. Einen verpassten Tag kannst du über „Plan“ nachholen.</li>
+  <li>In der <b>Checkliste</b> markierst du, was du schon kannst. Unter <b>Freies Üben</b> bekommst du zu jedem Thema beliebig viele neue Aufgaben.</li>
+  <li>Dein Fortschritt wird nur auf diesem Gerät in diesem Browser gespeichert.</li></ul></div>`;
+}
+
+function show(v){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));({heute:vHeute,plan:vPlan,check:vCheck,frei:vFrei,info:vInfo})[v]();progress();scrollTo(0,0);}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='heute'&&!document.querySelector('nav button.on[data-v=heute]'))cur=cur;show(b.dataset.v);});
+show('heute');
+</script>
+</body>
+</html>
